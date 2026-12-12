@@ -23,3 +23,12 @@ swift test
 - `bonus: true`: zählt zusätzlich zu den 72 Punkten
 
 `Catalog.validate()` prüft den Katalog (Punktesumme, IDs, Einheiten, Wortbox). Der Test `testBundledCatalogIsValid` schlägt an, wenn etwas nicht passt.
+
+## Web-App
+
+`web/index.html` ist die App als eine Seite fürs Handy. Sie lädt `questions.json` aus demselben Ordner und wertet nach denselben Regeln aus wie PhysikCore. Lokal starten:
+
+```
+mkdir -p /tmp/physik && cp web/index.html PhysikCore/Sources/PhysikCore/Resources/questions.json /tmp/physik/
+python3 -m http.server --directory /tmp/physik
+```

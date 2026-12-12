@@ -149,7 +149,7 @@ input.blank { width: 132px; font-size: 18px; min-height: 40px; border-top: 0; bo
 .verdict { border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--card); }
 .verdict.good { border-color: var(--green); background: var(--soft-green); }
 .verdict.bad { border-color: var(--red); background: var(--soft-red); }
-.mark { font-family: var(--hand); font-weight: 700; font-size: 30px; line-height: 1; color: var(--red); }
+.mark { font-family: var(--hand); font-weight: 700; font-size: 28px; line-height: 1; color: var(--red); }
 .verdict.good .mark { color: var(--green); }
 .rev { display: grid; grid-template-columns: 22px 1fr; gap: 2px 8px; padding: 8px 0; border-top: 1.5px solid var(--line); }
 .rev:first-child { border-top: 0; }
@@ -691,7 +691,7 @@ function dog(m, size, opts) {
   if (trick === "wave") all.append(s("g", { class: "paw" }, s("path", { d: "M78 96 Q88 90 93 74", fill: "none", stroke: L, "stroke-width": 13, "stroke-linecap": "round" }), s("path", { d: "M78 96 Q88 90 93 74", fill: "none", stroke: "var(--fur)", "stroke-width": 8.5, "stroke-linecap": "round" }), s("circle", { cx: 93, cy: 73, r: 5, fill: "var(--fur-light)", ...o, "stroke-width": 2 })));
   all.append(head);
   const svg = s("svg", { viewBox: "-6 -14 132 148", class: "dog " + (m < 0 ? "n" + -m : "m" + m) + (trick ? " " + trick : "") + (happy ? " happy" : ""), width: size || 108, height: Math.round((size || 108) * 148 / 132), role: "img", "aria-label": trick ? "Newton zeigt einen Trick" : MOOD_LABEL[m] }, all);
-  if (trick === "bark") svg.append(s("text", { class: "barktxt", x: 100, y: 34, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "var(--red)", transform: "rotate(14 100 34)" }, "WUFF!"));
+  if (trick === "bark") svg.append(s("text", { class: "barktxt", x: 104, y: 14, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "var(--red)", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round", transform: "rotate(12 104 14)" }, "WUFF!"));
   if (trick === "fart") [[98, 112, 5], [104, 106, 4], [100, 118, 3.5]].forEach(([x, y, r]) => svg.append(s("circle", { class: "puff", cx: x, cy: y, r, fill: "#b9d96a", stroke: L, "stroke-width": 1 })));
   if (trick === "sleep") [["", 88, 34, 11], ["b", 97, 24, 14], ["c", 107, 12, 17]].forEach(([c, x, y, f]) => svg.append(s("text", { class: "zzz " + c, x, y, "font-size": f, "font-weight": 800, fill: "var(--muted)" }, "z")));
   if (m >= 3 || happy) [[8, 20], [112, 14], [116, 70], [4, 78]].slice(0, m === 4 || happy ? 4 : 2).forEach(([x, y]) => svg.append(s("path", { class: "spark", d: `M${x} ${y - 6} L${x + 1.8} ${y - 1.8} L${x + 6} ${y} L${x + 1.8} ${y + 1.8} L${x} ${y + 6} L${x - 1.8} ${y + 1.8} L${x - 6} ${y} L${x - 1.8} ${y - 1.8} Z`, fill: "var(--marker)", stroke: L, "stroke-width": 1 })));
@@ -729,7 +729,7 @@ function coach(m, text, kind, ...extra) {
 
 /* Rückmeldung nach einer Aufgabe: Punkte, Newton mit Kunststück oder hängenden Ohren, Lösung.
    `replay` zeigt eine schon geprüfte Aufgabe noch einmal, ohne Laune und Belohnung erneut zu ändern. */
-function feedback(q, answer, replay) {
+function feedback(q, answer, replay, note) {
   const res = Core.grade(q, answer), full = res.earned >= res.max;
   let fresh = [], trick0 = "";
   if (!replay) {
@@ -740,8 +740,9 @@ function feedback(q, answer, replay) {
   const slot = h("div", {});
   const paint = (trick) => slot.replaceChildren(h("div", { class: "coach" },
     replay ? dog(full ? 1 : res.earned > 0 ? 0 : -1, 108, { trick: "" }) : dog(trick ? Math.max(mood, 2) : mood, 108, { trick: trick || "" }),
-    h("div", { class: "bubble " + (full ? "good" : "bad") }, h("span", { class: "mark", text: `${fmt(res.earned)} / ${fmt(res.max)}` }),
-      h("b", { text: full ? "Richtig" : res.earned > 0 ? "Teilweise richtig" : "Noch nicht richtig" }),
+    h("div", { class: "bubble " + (full ? "good" : "bad") }, h("b", { text: full ? "Richtig" : res.earned > 0 ? "Teilweise richtig" : "Noch nicht richtig" }),
+      h("span", { class: "mark", text: `${fmt(res.earned)} von ${fmt(res.max)} ${res.max === 1 ? "Punkt" : "Punkten"}` }),
+      h("span", { class: "small muted", text: "für diese Aufgabe" + (note ? " · " + note : "") }),
       h("span", { text: trick && trick !== trick0 ? TRICK_SAYS[trick] : line }), full && !replay && nextItem() && !fresh.length ? h("span", { class: "small muted", text: goalText() }) : null)));
   paint(trick0);
   return { full, nodes: [slot, unlockNote(fresh, (tr) => paint(tr || trick0)) || "", review(q, answer)] };
@@ -1130,7 +1131,9 @@ function testView(test) {
                                  : h("button", { class: "btn primary", type: "button", text: "Weiter →", onclick: () => go(i + 1) });
     // Geprüfte Aufgabe: Rückmeldung zeigen, nichts mehr änderbar.
     const solved = (replay) => {
-      body.replaceChildren(...head, ...feedback(q, it.answer, replay).nodes);
+      const seen = test.items.filter((x) => x.checked), sum = (f) => seen.reduce((n, x) => n + f(byId[x.qid], x), 0);
+      const note = `bisher ${fmt(sum((qq, x) => Core.grade(qq, x.answer).earned))} von ${fmt(sum((qq) => qq.points))} Punkten im Test`;
+      body.replaceChildren(...head, ...feedback(q, it.answer, replay, note).nodes);
       barDog.replaceChildren(miniDog(mood, false));
       foot.replaceChildren(back("← Zurück"), onward());
       window.scrollTo(0, 0);

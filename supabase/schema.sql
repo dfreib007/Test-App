@@ -1,4 +1,8 @@
--- Physik-Probetest: Familien, Kinder und Ergebnisse.
+-- Physik-Probetest: Klassen, Kinder und Ergebnisse.
+-- Eine Klasse ist eine Zeile in "families" mit dem Klassennamen als Code (z. B. 2B).
+-- Kinder melden sich nur mit ihrem Namen an (login). Die Admin-Ansicht verlangt die PIN der Klasse.
+-- Klasse anlegen (einmal, im SQL Editor, PIN selbst wählen):
+--   insert into public.families (code, pin_hash) values ('2B', extensions.crypt('123456', extensions.gen_salt('bf', 8)));
 -- Einmal im Supabase-Projekt unter "SQL Editor" ausführen. Mehrfaches Ausführen schadet nicht.
 --
 -- Sicherheit: Die Tabellen sind von außen gar nicht lesbar (Row Level Security ohne Regeln).
@@ -170,6 +174,23 @@ begin
     from children c where c.family_id = fid), '[]'::jsonb));
 end $$;
 
+-- Anmeldung mit Namen: legt das Kind beim ersten Mal an, danach findet es denselben Eintrag wieder.
+create or replace function public.login(p_code text, p_name text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare fid uuid := _family(p_code); v_name text := regexp_replace(btrim(coalesce(p_name, '')), '\s+', ' ', 'g'); c children;
+begin
+  if fid is null then return jsonb_build_object('error', 'unknown_family'); end if;
+  if char_length(v_name) < 1 or char_length(v_name) > 30 then return jsonb_build_object('error', 'bad_name'); end if;
+  select * into c from children where family_id = fid and lower(name) = lower(v_name);
+  if found then return jsonb_build_object('id', c.id, 'name', c.name, 'created', false); end if;
+  if (select count(*) from children where family_id = fid) >= 60 then return jsonb_build_object('error', 'too_many'); end if;
+  insert into children (family_id, name) values (fid, v_name) returning * into c;
+  return jsonb_build_object('id', c.id, 'name', c.name, 'created', true);
+exception when unique_violation then
+  select * into c from children where family_id = fid and lower(name) = lower(v_name);
+  return jsonb_build_object('id', c.id, 'name', c.name, 'created', false);
+end $$;
+
 create or replace function public.remove_child(p_code text, p_pin text, p_child uuid) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare err text := _check_pin(p_code, p_pin);
@@ -188,13 +209,15 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
--- Rechte: Hilfsfunktionen sperren, App-Funktionen für die Web-App freigeben.
-revoke all on function public._clean_code(text), public._family(text), public._child(text, uuid), public._check_pin(text, text) from public;
+-- Rechte: Alles sperren, dann nur die Funktionen freigeben, die die Web-App braucht.
+-- Klassen anlegen, Namenslisten lesen und Klassen löschen geht von außen nicht.
+revoke all on all functions in schema public from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on function public._clean_code(text), public._family(text), public._child(text, uuid), public._check_pin(text, text) from anon, authenticated;
-    grant execute on function public.create_family(text), public.family_children(text), public.add_child(text, text),
+    revoke all on function public._clean_code(text), public._family(text), public._child(text, uuid), public._check_pin(text, text),
+      public.create_family(text), public.family_children(text), public.add_child(text, text), public.delete_family(text, text) from anon, authenticated;
+    grant execute on function public.login(text, text),
       public.load_state(text, uuid), public.save_state(text, uuid, jsonb), public.add_attempt(text, uuid, jsonb),
-      public.parent_overview(text, text), public.remove_child(text, text, uuid), public.delete_family(text, text) to anon, authenticated;
+      public.parent_overview(text, text), public.remove_child(text, text, uuid) to anon, authenticated;
   end if;
 end $$;

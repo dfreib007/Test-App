@@ -80,9 +80,9 @@ final class TestGeneratorTests: XCTestCase {
             let picked = TestGenerator.pick(from: variants, weights: ["speed-1a-3": 8], using: &rng)
             if picked?.id == "speed-1a-3" { hits += 1 }
         }
-        // Erwartet 8 von 11 ≈ 73 %, ohne Gewicht wären es 25 %.
-        XCTAssertGreaterThan(hits, 240)
-        XCTAssertLessThan(hits, 340)
+        // Neun Varianten: erwartet 8 von 16 = 50 %, ohne Gewicht wären es 11 %.
+        XCTAssertGreaterThan(hits, 160)
+        XCTAssertLessThan(hits, 260)
     }
 
     func testPickAvoidsImmediateRepeat() throws {

@@ -209,6 +209,27 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- KI-Bewertung von Freitext: prüft Klasse und Kind und zählt mit. Höchstens 200 Bewertungen pro Kind und Tag.
+create table if not exists public.grade_usage (
+  child_id uuid not null references public.children(id) on delete cascade,
+  day date not null default current_date,
+  n int not null default 0,
+  primary key (child_id, day)
+);
+alter table public.grade_usage enable row level security;
+
+create or replace function public.grade_ticket(p_code text, p_child uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare cid uuid := _child(p_code, p_child); v_n int;
+begin
+  if cid is null then return jsonb_build_object('error', 'unknown_child'); end if;
+  insert into grade_usage (child_id, day, n) values (cid, current_date, 1)
+    on conflict (child_id, day) do update set n = grade_usage.n + 1 returning n into v_n;
+  if v_n > 200 then return jsonb_build_object('error', 'rate_limited'); end if;
+  delete from grade_usage where day < current_date - 7;
+  return jsonb_build_object('ok', true);
+end $$;
+
 -- Rechte: Alles sperren, dann nur die Funktionen freigeben, die die Web-App braucht.
 -- Klassen anlegen, Namenslisten lesen und Klassen löschen geht von außen nicht.
 revoke all on all functions in schema public from public;
@@ -216,7 +237,7 @@ do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     revoke all on function public._clean_code(text), public._family(text), public._child(text, uuid), public._check_pin(text, text),
       public.create_family(text), public.family_children(text), public.add_child(text, text), public.delete_family(text, text) from anon, authenticated;
-    grant execute on function public.login(text, text),
+    grant execute on function public.login(text, text), public.grade_ticket(text, uuid),
       public.load_state(text, uuid), public.save_state(text, uuid, jsonb), public.add_attempt(text, uuid, jsonb),
       public.parent_overview(text, text), public.remove_child(text, text, uuid) to anon, authenticated;
   end if;

@@ -968,6 +968,42 @@ function rating(a, onRate) {
     h("b", { text: top + " Punkte" }), h("span", { class: "small", text: sub }))));
 }
 
+/* Erklärfragen: Newton bewertet mit KI, wenn das Kind angemeldet ist. Sonst (oder wenn das scheitert) bewertet es sich selbst.
+   `auto` übernimmt Newtons Punkte sofort (Liste vor der Abgabe); sonst liest das Kind erst die Rückmeldung. */
+const grading = new WeakMap();
+function grade(q, a) {
+  if (grading.has(a)) return grading.get(a);
+  const text = a.text, ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+  const job = fetch(cloudCfg.url.replace(/\/$/, "") + "/functions/v1/grade", { method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", apikey: cloudCfg.key, Authorization: "Bearer " + cloudCfg.key },
+      body: JSON.stringify({ code: family.code, child: family.childId, question: q.prompt, sample: q.sampleAnswer, answer: text }) })
+    .then((r) => r.json()).catch(() => ({ error: "offline" }))
+    .then((r) => { clearTimeout(timer); grading.delete(a);
+      if (!r || r.error || ![0, 0.5, 1].includes(r.points)) return false;
+      a.ai = { points: r.points, feedback: String(r.feedback || ""), text }; return true; });
+  grading.set(a, job);
+  return job;
+}
+function judge(q, a, onRate, auto) {
+  const box = h("div", { class: "verdict" });
+  const manual = (label) => box.replaceChildren(h("b", { text: label }), rating(a, onRate));
+  const said = () => h("p", {}, h("b", { text: "Newton: " }), a.ai.feedback);
+  const verdict = () => {
+    if (a.rating != null) return box.replaceChildren(said(), h("p", { class: "muted small", text: "Siehst du das anders? Dann ändere die Punkte." }), rating(a, onRate));
+    box.replaceChildren(h("b", { text: "Newton gibt dir " + ["0 Punkte", "halbe Punkte", "volle Punkte"][a.ai.points * 2] + "." }), said(),
+      h("button", { class: "btn primary block", type: "button", text: "Weiter", onclick: () => onRate(a.ai.points) }),
+      h("button", { class: "btn quiet block", type: "button", text: "Ich sehe das anders", onclick: () => manual("Wie viele Punkte gibst du dir?") }));
+  };
+  if (a.ai && a.ai.text !== a.text) delete a.ai;
+  if (a.ai) verdict();
+  else if (!cloudOn() || !family || !(a.text || "").trim()) manual("Vergleiche ehrlich: Wie viele Punkte gibst du dir?");
+  else {
+    box.append(h("b", { text: "Newton liest deine Antwort …" }));
+    grade(q, a).then((ok) => { if (!box.isConnected) return; if (!ok) return manual("Vergleiche ehrlich: Wie viele Punkte gibst du dir?"); if (auto && a.rating == null) onRate(a.ai.points); else verdict(); });
+  }
+  return box;
+}
+
 /* ---------- Dialoge ---------- */
 function sheet(content, center) {
   const wrap = h("div", { class: "sheet" + (center ? " center" : ""), role: "dialog", "aria-modal": "true" }, content);
@@ -1282,7 +1318,7 @@ function practice(title, pool, errorsOnly) {
         if (!inst.answer) inst.answer = { text: "", rating: null };
         const paintRate = () => {
           body.replaceChildren(qHead(q, "Übung " + count), h("p", { class: "prompt", text: q.prompt }), review(q, inst.answer),
-            h("div", { class: "verdict" }, h("b", { text: "Vergleiche ehrlich: Wie viele Punkte gibst du dir?" }), rating(inst.answer, (v) => { inst.answer.rating = v; done(); })));
+            judge(q, inst.answer, (v) => { inst.answer.rating = v; done(); }));
           foot.replaceChildren();
         };
         paintRate();
@@ -1364,7 +1400,7 @@ function testView(test) {
       const lock = () => { it.checked = true; save(); solved(false); };
       if (Core.type(q) !== "free_text") return lock();
       body.replaceChildren(...head, review(q, it.answer),
-        h("div", { class: "verdict" }, h("b", { text: "Vergleiche ehrlich: Wie viele Punkte gibst du dir?" }), rating(it.answer, (v) => { it.answer.rating = v; lock(); })));
+        judge(q, it.answer, (v) => { it.answer.rating = v; lock(); }));
       foot.replaceChildren();
       window.scrollTo(0, 0);
     } });
@@ -1389,7 +1425,7 @@ function selfRate(test) {
       h("main", {}, coach(0, "Vergleiche deine Antworten mit der Musterlösung. Sei ehrlich zu dir, nur so siehst du, was du noch üben musst."),
         open.map((it) => { const q = byId[it.qid];
           return h("div", { class: "card", id: "rate-" + q.id }, qHead(q, "Aufgabe " + q.slot), h("p", { text: q.prompt }), review(q, it.answer),
-            rating(it.answer, (v) => { it.answer.rating = v; store.set("running", test); const y = window.scrollY; paint(); window.scrollTo(0, y); })); })),
+            judge(q, it.answer, (v) => { it.answer.rating = v; store.set("running", test); const y = window.scrollY; paint(); window.scrollTo(0, y); }, true)); })),
       h("div", { class: "foot" }, h("button", { class: "btn primary", type: "button", disabled: missing > 0, text: missing ? `Noch ${missing} bewerten` : "Zum Ergebnis", onclick: () => finish(test) })));
   };
   paint();

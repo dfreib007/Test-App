@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physik-Probetest</title>
-<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit 60 Minuten Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig; für je drei richtige Antworten schaltet man Kappe, Hose, Tanzen und mehr für ihn frei. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
+<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit 60 Minuten Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig; für je drei richtige Antworten schaltet man Kleidung und Tricks für ihn frei, von Kappe und Skateboard bis Salto und Grimasse. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,11 @@ details.task .body { padding: 0 14px 14px; display: flex; flex-direction: column
 .bubble .mark { color: var(--red); }
 .bubble.good .mark { color: var(--green); }
 .dog { display: block; overflow: visible; }
-.dog .all, .dog .tail, .dog .tear, .dog .spark { transform-box: fill-box; }
+.dog .all, .dog .tail, .dog .tear, .dog .spark, .dog .paw, .dog .barktxt, .dog .puff, .dog .zzz, .dog .tongue, .dog .balloon { transform-box: fill-box; }
+.dog .paw { transform-origin: 0% 100%; }
+.dog .tongue { transform-origin: 50% 0%; }
+.dog .balloon { transform-origin: 100% 100%; }
+.dog .barktxt, .dog .puff, .dog .zzz { transform-origin: 50% 50%; }
 .dog .all { transform-origin: 50% 60%; }
 .dog .tail { transform-origin: 0% 100%; }
 @media (prefers-reduced-motion: no-preference) {
@@ -224,7 +228,33 @@ details.task .body { padding: 0 14px 14px; display: flex; flex-direction: column
   .dog.m4 .all { animation: hop .32s ease-in-out infinite; }
   .dog.dance .all { animation: wiggle .5s ease-in-out infinite; }
   .dog.salto .all { animation: salto 2.4s ease-in-out infinite; }
-  .dog.dance .tail, .dog.salto .tail { animation: wag .22s ease-in-out infinite alternate; }
+  .dog.happy .tail { animation: wag .22s ease-in-out infinite alternate; }
+  @keyframes wavepaw { from { transform: rotate(-18deg); } to { transform: rotate(26deg); } }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 30% { transform: scale(1.2); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+  @keyframes roll { 0%, 100% { transform: translateX(14px) rotate(0); } 50% { transform: translateX(-14px) rotate(-360deg); } }
+  @keyframes spin { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(.08) translateY(-3px); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(.08) translateY(-3px); } }
+  @keyframes toot { 0%, 22%, 100% { transform: translateY(0); } 9% { transform: translateY(-7px); } }
+  @keyframes puff { 0% { transform: translate(0, 0) scale(.4); opacity: .95; } 100% { transform: translate(24px, -12px) scale(1.9); opacity: 0; } }
+  @keyframes breathe { from { transform: scale(1, 1); } to { transform: scale(1.03, .96) translateY(2px); } }
+  @keyframes zzz { 0% { transform: translate(0, 6px) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(8px, -12px) scale(1.2); opacity: 0; } }
+  @keyframes waggle { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+  @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+  .dog.wave .all { animation: hop .7s ease-in-out infinite; }
+  .dog.wave .paw { animation: wavepaw .28s ease-in-out infinite alternate; }
+  .dog.bark .all { animation: hop .3s ease-in-out infinite; }
+  .dog .barktxt { animation: pop .6s ease-out infinite; }
+  .dog.roll .all { animation: roll 1.8s ease-in-out infinite; }
+  .dog.spin .all { animation: spin .7s linear infinite; }
+  .dog.fart .all { animation: toot 1.6s ease-out infinite; }
+  .dog .puff { animation: puff 1.6s ease-out infinite; }
+  .dog .puff:nth-of-type(2n) { animation-delay: .25s; }
+  .dog.sleep .all { animation: breathe 1.6s ease-in-out infinite alternate; }
+  .dog .zzz { animation: zzz 2.1s ease-out infinite; }
+  .dog .zzz.b { animation-delay: .7s; }
+  .dog .zzz.c { animation-delay: 1.4s; }
+  .dog.face .all { animation: wiggle .9s ease-in-out infinite; }
+  .dog .tongue { animation: waggle .25s ease-in-out infinite alternate; }
+  .dog .balloon { animation: sway 1.8s ease-in-out infinite alternate; }
   .dog.n3 .all { animation: sob .35s linear infinite; }
   .dog .tear { animation: drip 1.4s ease-in infinite; }
   .dog .spark { transform-origin: 50% 50%; animation: blink .8s ease-in-out infinite; }
@@ -538,8 +568,30 @@ const ITEMS = [
   { id: "shoes", name: "Schuhe", to: "zu den Schuhen", slot: "feet", on: "Anziehen" },
   { id: "cape", name: "Umhang", to: "zum Umhang", slot: "back", on: "Umhängen" },
   { id: "crown", name: "Krone", to: "zur Krone", slot: "head", on: "Aufsetzen" },
-  { id: "party", name: "Partyhut", to: "zum Partyhut", slot: "head", on: "Aufsetzen" }
+  { id: "party", name: "Partyhut", to: "zum Partyhut", slot: "head", on: "Aufsetzen" },
+  { id: "wave", name: "Pfote geben", to: "zum Pfotegeben", trick: true },
+  { id: "bowtie", name: "Fliege", to: "zur Fliege", slot: "neck", on: "Umbinden" },
+  { id: "bark", name: "Bellen", to: "zum Bellen", trick: true },
+  { id: "glasses", name: "Brille", to: "zur Brille", slot: "eyes", on: "Aufsetzen" },
+  { id: "board", name: "Skateboard", to: "zum Skateboard", slot: "ride", on: "Draufstellen" },
+  { id: "roll", name: "Rolle", to: "zur Rolle", trick: true },
+  { id: "bone", name: "Knochen", to: "zum Knochen", slot: "mouth", on: "Geben" },
+  { id: "wizard", name: "Zauberhut", to: "zum Zauberhut", slot: "head", on: "Aufsetzen" },
+  { id: "spin", name: "Schwanzjagd", to: "zur Schwanzjagd", trick: true },
+  { id: "balloon", name: "Luftballon", to: "zum Luftballon", slot: "hand", on: "Geben" },
+  { id: "fart", name: "Pupsen", to: "zum Pupsen", trick: true },
+  { id: "phones", name: "Kopfhörer", to: "zu den Kopfhörern", slot: "ears", on: "Aufsetzen" },
+  { id: "einstein", name: "Einstein-Frisur", to: "zur Einstein-Frisur", slot: "head", on: "Frisieren" },
+  { id: "sleep", name: "Nickerchen", to: "zum Nickerchen", trick: true },
+  { id: "pirate", name: "Piratenhut", to: "zum Piratenhut", slot: "head", on: "Aufsetzen" },
+  { id: "face", name: "Grimasse", to: "zur Grimasse", trick: true },
+  { id: "tutu", name: "Tutu", to: "zum Tutu", slot: "legs", on: "Anziehen" },
+  { id: "medal", name: "Medaille", to: "zur Medaille", slot: "chest", on: "Umhängen" }
 ];
+const HAPPY_TRICKS = ["dance", "salto", "wave", "bark", "roll", "spin"];
+const TRICK_SAYS = { dance: "Tanz, tanz, tanz!", salto: "Hepp! Und noch einer!", wave: "Gib mir fünf!", bark: "WUFF! WUFF! WUFF!", roll: "Ich roooolle!",
+  spin: "Gleich hab ich ihn, meinen Schwanz!", fart: "Ups. Das war der Sessel.", sleep: "Zzz … nur noch fünf Minuten …", face: "Bäääh!" };
+const randomTrick = (pool) => { const list = ITEMS.filter((i) => i.trick && has(i.id) && (!pool || pool.includes(i.id))); return list.length ? list[Math.floor(Math.random() * list.length)].id : ""; };
 let newton = Object.assign({ correct: 0, wearing: [] }, store.get("newton", {}));
 const saveNewton = () => store.set("newton", newton);
 const unlockedCount = () => Math.min(ITEMS.length, Math.floor(newton.correct / PER_ITEM));
@@ -564,7 +616,8 @@ function dog(m, size, opts) {
   opts = opts || {};
   m = Math.max(-3, Math.min(4, Math.round(m)));
   const wear = new Set(opts.wearing || newton.wearing.filter(has));
-  const trick = opts.trick || (m === 4 && has("salto") ? "salto" : m >= 3 && has("dance") ? "dance" : "");
+  const trick = opts.trick || (m >= 3 ? randomTrick(m === 4 ? HAPPY_TRICKS : HAPPY_TRICKS.filter((x) => x !== "salto")) : "");
+  const happy = HAPPY_TRICKS.includes(trick);
   const L = "var(--dog-line)", o = { stroke: L, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" };
   const lift = m >= 2 ? 28 : m === 1 ? 14 : m * 5, drop = m < 0 ? -m * 3 : 0;
   const head = s("g", { transform: `translate(0 ${drop})` },
@@ -575,24 +628,44 @@ function dog(m, size, opts) {
     s("ellipse", { cx: 60, cy: 65, rx: 15, ry: 11.5, fill: "var(--fur-light)", ...o }),
     s("ellipse", { cx: 60, cy: 58.5, rx: 5.5, ry: 4, fill: L }));
   // Augen
-  if (wear.has("shades")) head.append(s("rect", { x: 41, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("rect", { x: 62, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("path", { d: "M58 45 H62 M41 45 L36 42 M79 45 L84 42", fill: "none", ...o }));
-  else if (m === 4) head.append(s("path", { d: "M45 49 Q50 42 55 49 M65 49 Q70 42 75 49", fill: "none", ...o }));
+  if (trick === "sleep") head.append(s("path", { d: "M45 47 Q50 51 55 47 M65 47 Q70 51 75 47", fill: "none", ...o }));
+  else if (trick === "face") head.append(s("circle", { cx: 50, cy: 47, r: 6, fill: "#fff", ...o, "stroke-width": 2 }), s("circle", { cx: 70, cy: 47, r: 4.5, fill: "#fff", ...o, "stroke-width": 2 }),
+    s("circle", { cx: 53.2, cy: 48.5, r: 2.4, fill: L }), s("circle", { cx: 67.6, cy: 48, r: 2.2, fill: L }));
+  else if (m === 4 && !wear.has("shades")) head.append(s("path", { d: "M45 49 Q50 42 55 49 M65 49 Q70 42 75 49", fill: "none", ...o }));
   else {
-    const y = m <= -2 ? 49 : 47;
-    head.append(s("circle", { cx: 50, cy: y, r: 3.4, fill: L }), s("circle", { cx: 70, cy: y, r: 3.4, fill: L }),
-      s("circle", { cx: 51.2, cy: y - 1.2, r: 1.1, fill: "#fff" }), s("circle", { cx: 71.2, cy: y - 1.2, r: 1.1, fill: "#fff" }));
+    const y = m <= -2 ? 49 : 47, x = trick === "fart" ? 2.2 : 0;
+    head.append(s("circle", { cx: 50 + x, cy: y, r: 3.4, fill: L }), s("circle", { cx: 70 + x, cy: y, r: 3.4, fill: L }),
+      s("circle", { cx: 51.2 + x, cy: y - 1.2, r: 1.1, fill: "#fff" }), s("circle", { cx: 71.2 + x, cy: y - 1.2, r: 1.1, fill: "#fff" }));
   }
+  if (wear.has("shades")) head.append(s("rect", { x: 41, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("rect", { x: 62, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("path", { d: "M58 45 H62 M41 45 L36 42 M79 45 L84 42", fill: "none", ...o }));
+  if (wear.has("glasses")) head.append(s("circle", { cx: 50, cy: 47, r: 7.5, fill: "rgba(255,255,255,.4)", ...o, "stroke-width": 2.2 }), s("circle", { cx: 70, cy: 47, r: 7.5, fill: "rgba(255,255,255,.4)", ...o, "stroke-width": 2.2 }), s("path", { d: "M57.5 46 Q60 44 62.5 46 M42.5 46 L36 43 M77.5 46 L84 43", fill: "none", ...o, "stroke-width": 2.2 }));
   if (m < 0 && !wear.has("cap")) { const k = 1.5 - m * 1.5; head.append(s("path", { d: `M44 ${40 + k} L55 ${42 - k} M65 ${42 - k} L76 ${40 + k}`, fill: "none", ...o })); }
   // Maul
-  if (m >= 2 || trick) head.append(s("path", { d: "M51 65 Q60 80 69 65 Z", fill: L, ...o }), s("ellipse", { cx: 60, cy: 73.5, rx: 4.6, ry: m >= 3 ? 7 : 5, fill: "var(--tongue)", ...o, "stroke-width": 1.5 }));
+  if (trick === "sleep") head.append(s("ellipse", { cx: 60, cy: 69, rx: 2.6, ry: 2, fill: L }));
+  else if (trick === "fart") head.append(s("path", { d: "M53 67 Q62 74 68 64", fill: "none", ...o }));
+  else if (trick === "face") head.append(s("path", { d: "M51 65 Q60 76 69 65 Z", fill: L, ...o }), s("path", { class: "tongue", d: "M55.5 68 L64.5 68 L64.5 82 Q60 88 55.5 82 Z", fill: "var(--tongue)", ...o, "stroke-width": 1.5 }));
+  else if (m >= 2 || trick) head.append(s("path", { d: "M51 65 Q60 80 69 65 Z", fill: L, ...o }), s("ellipse", { cx: 60, cy: 73.5, rx: 4.6, ry: m >= 3 ? 7 : 5, fill: "var(--tongue)", ...o, "stroke-width": 1.5 }));
   else head.append(s("path", { d: m === 1 ? "M52 66 Q60 75 68 66" : m === 0 ? "M54 68 Q60 71.5 66 68" : m === -1 ? "M54 70 H66" : "M53 72 Q60 65 67 72", fill: "none", ...o }));
   if (m === -3) head.append(s("path", { class: "tear", d: "M47 53 q-3.5 6 0 8 q3.5 -2 0 -8 Z", fill: "var(--tear)", stroke: L, "stroke-width": 1 }));
+  if (wear.has("bone") && trick !== "face") head.append(s("path", { d: "M47 68 H73 M47 72 H73", stroke: L, "stroke-width": 9, "stroke-linecap": "round" }), s("path", { d: "M47 70 H73", stroke: "#fff8e6", "stroke-width": 5.5, "stroke-linecap": "round" }),
+    ...[[45, 66.5], [45, 73.5], [75, 66.5], [75, 73.5]].map(([x, y]) => s("circle", { cx: x, cy: y, r: 3.6, fill: "#fff8e6", stroke: L, "stroke-width": 2 })), s("path", { d: "M47 70 H73", stroke: "#fff8e6", "stroke-width": 5, "stroke-linecap": "round" }));
+  if (wear.has("phones")) head.append(s("path", { d: "M33 50 Q32 20 60 20 Q88 20 87 50", fill: "none", stroke: L, "stroke-width": 5, "stroke-linecap": "round" }),
+    s("rect", { x: 27, y: 42, width: 11, height: 19, rx: 4.5, fill: "#3f7bd9", ...o }), s("rect", { x: 82, y: 42, width: 11, height: 19, rx: 4.5, fill: "#3f7bd9", ...o }));
   // Kopfbedeckung
+  if (wear.has("wizard")) head.append(s("path", { d: "M41 31 Q60 24 79 31 L66 -10 Q58 -6 60 4 Z", fill: "#5b3fc4", ...o }), s("ellipse", { cx: 60, cy: 31, rx: 27, ry: 6.5, fill: "#5b3fc4", ...o }),
+    ...[[58, 16, 3.2], [66, 6, 2.2], [52, 26, 2]].map(([x, y, r]) => s("path", { d: `M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} Z`, fill: "#ffd94d" })));
+  if (wear.has("einstein")) head.append(...[[36, 38, 8], [42, 29, 9], [52, 24, 9.5], [64, 23, 9.5], [75, 28, 9], [83, 37, 8], [59, 30, 9]].map(([x, y, r]) => s("circle", { cx: x, cy: y, r, fill: "#f4f4f0", stroke: L, "stroke-width": 2 })),
+    s("path", { d: "M42 33 Q60 20 78 33 Q60 38 42 33 Z", fill: "#f4f4f0" }),
+    s("path", { d: "M48 64 Q54 59 60 63 Q66 59 72 64 Q66 69 60 65.5 Q54 69 48 64 Z", fill: "#f4f4f0", stroke: L, "stroke-width": 1.8, "stroke-linejoin": "round" }));
+  if (wear.has("pirate")) head.append(s("path", { d: "M44 36 L84 54", stroke: L, "stroke-width": 2 }), s("circle", { cx: 70, cy: 47, r: 6.5, fill: L }),
+    s("path", { d: "M28 37 Q60 2 92 37 Q60 27 28 37 Z", fill: "#2a2a33", ...o }), s("circle", { cx: 60, cy: 22, r: 3.4, fill: "#fff" }), s("path", { d: "M54 28 L66 31 M54 31 L66 28", stroke: "#fff", "stroke-width": 1.8, "stroke-linecap": "round" }));
   if (wear.has("cap")) head.append(s("path", { d: "M36 40 Q22 39 17 46 Q30 49 46 42 Z", fill: "#b92f35", ...o }), s("path", { d: "M36 41 Q36 23 60 22 Q84 23 84 41 Q60 34 36 41 Z", fill: "#e5484d", ...o }), s("circle", { cx: 60, cy: 22, r: 2.6, fill: "#fff", stroke: L, "stroke-width": 1.5 }));
   if (wear.has("crown")) head.append(s("path", { d: "M43 32 L42 13 L52 23 L60 9 L68 23 L78 13 L77 32 Q60 27 43 32 Z", fill: "#ffcf33", ...o }), s("circle", { cx: 60, cy: 24, r: 2.6, fill: "#e5484d" }), s("circle", { cx: 49, cy: 26, r: 1.8, fill: "#3f7bd9" }), s("circle", { cx: 71, cy: 26, r: 1.8, fill: "#3f7bd9" }));
   if (wear.has("party")) head.append(s("polygon", { points: "60,0 47,28 73,28", fill: "#ffd94d", ...o }), s("path", { d: "M53 15 L66 12 M50 22 L70 18", fill: "none", stroke: "#e5484d", "stroke-width": 2.5 }), s("circle", { cx: 60, cy: 1, r: 4, fill: "#e5484d", ...o }));
 
   const all = s("g", { class: "all" });
+  if (wear.has("balloon")) all.append(s("g", { class: "balloon" }, s("path", { d: "M38 110 Q26 80 14 42", fill: "none", stroke: L, "stroke-width": 1.5 }), s("ellipse", { cx: 12, cy: 26, rx: 12, ry: 15, fill: "#e5484d", ...o }), s("path", { d: "M9 41 L15 41 L12 37 Z", fill: "#e5484d", ...o, "stroke-width": 1.5 }), s("path", { d: "M6 20 Q7 14 12 13", fill: "none", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round" })));
+  if (wear.has("board")) all.append(s("rect", { x: 28, y: 119, width: 64, height: 6, rx: 3, fill: "#ff8a3d", ...o }), s("circle", { cx: 40, cy: 128, r: 3.6, fill: "#fff", ...o, "stroke-width": 2 }), s("circle", { cx: 80, cy: 128, r: 3.6, fill: "#fff", ...o, "stroke-width": 2 }));
   if (wear.has("cape")) all.append(s("path", { d: "M42 80 Q18 98 16 122 Q60 112 104 122 Q102 98 78 80 Z", fill: "#7b4fd6", ...o }));
   all.append(
     s("g", { transform: `rotate(${m < 0 && !trick ? Math.min(75, -m * 28) : 0} 82 98)` },
@@ -601,12 +674,19 @@ function dog(m, size, opts) {
     s("ellipse", { cx: 60, cy: 96, rx: 25, ry: 21, fill: "var(--fur)", ...o }),
     s("ellipse", { cx: 60, cy: 102, rx: 13, ry: 14, fill: "var(--fur-light)" }));
   if (wear.has("pants")) all.append(s("path", { d: "M35.5 99 Q60 106 84.5 99 Q86 112 76 117 L64 117 L60 109 L56 117 L44 117 Q34 112 35.5 99 Z", fill: "#3f7bd9", ...o }), s("path", { d: "M37 103 Q60 110 83 103", fill: "none", stroke: "#fff", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+  if (wear.has("tutu")) all.append(s("path", { d: "M35 98 Q60 105 85 98 L93 111 L85 108 L79 115 L70 109 L60 116 L50 109 L41 115 L35 108 L27 111 Z", fill: "#ff9ec4", ...o }), s("path", { d: "M36 100 Q60 107 84 100", fill: "none", stroke: "#fff", "stroke-width": 2 }));
   if (wear.has("shoes")) [47, 73].forEach((x) => all.append(s("path", { d: `M${x - 10} 113 Q${x - 10} 108 ${x - 3} 108 L${x + 3} 108 Q${x + 10} 108 ${x + 10} 115 L${x + 10} 120 L${x - 10} 120 Z`, fill: "#e5484d", ...o }), s("path", { d: `M${x - 10} 119 H${x + 10}`, stroke: "#fff", "stroke-width": 2.5 }), s("path", { d: `M${x - 3} 111 H${x + 3}`, stroke: "#fff", "stroke-width": 1.5, "stroke-linecap": "round" })));
   else all.append(s("ellipse", { cx: 47, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }), s("ellipse", { cx: 73, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }));
   if (wear.has("scarf")) all.append(s("path", { d: `M41 ${77 + drop} Q60 ${86 + drop} 79 ${77 + drop} L61 ${97 + drop} Z`, fill: "#ffd94d", ...o }), s("circle", { cx: 60, cy: 88 + drop, r: 1.6, fill: "#e5484d" }), s("circle", { cx: 53, cy: 83 + drop, r: 1.6, fill: "#e5484d" }), s("circle", { cx: 67, cy: 83 + drop, r: 1.6, fill: "#e5484d" }));
+  if (wear.has("bowtie")) all.append(s("path", { d: `M60 ${82 + drop} L47 ${75 + drop} L47 ${89 + drop} Z M60 ${82 + drop} L73 ${75 + drop} L73 ${89 + drop} Z`, fill: "#e5484d", ...o }), s("circle", { cx: 60, cy: 82 + drop, r: 3.4, fill: "#b92f35", ...o, "stroke-width": 2 }));
+  if (wear.has("medal")) all.append(s("path", { d: "M51 82 L60 99 L69 82", fill: "none", stroke: "#3f7bd9", "stroke-width": 4, "stroke-linejoin": "round" }), s("circle", { cx: 60, cy: 102, r: 6.5, fill: "#ffcf33", ...o, "stroke-width": 2 }), s("text", { x: 60, y: 105.5, "text-anchor": "middle", "font-size": 9, "font-weight": 800, fill: L }, "1"));
+  if (trick === "wave") all.append(s("g", { class: "paw" }, s("path", { d: "M78 96 Q88 90 93 74", fill: "none", stroke: L, "stroke-width": 13, "stroke-linecap": "round" }), s("path", { d: "M78 96 Q88 90 93 74", fill: "none", stroke: "var(--fur)", "stroke-width": 8.5, "stroke-linecap": "round" }), s("circle", { cx: 93, cy: 73, r: 5, fill: "var(--fur-light)", ...o, "stroke-width": 2 })));
   all.append(head);
-  const svg = s("svg", { viewBox: "-6 -8 132 134", class: "dog " + (m < 0 ? "n" + -m : "m" + m) + (trick ? " " + trick : ""), width: size || 108, height: Math.round((size || 108) * 134 / 132), role: "img", "aria-label": MOOD_LABEL[m] }, all);
-  if (m >= 3 || trick) [[8, 20], [112, 14], [116, 70], [4, 78]].slice(0, m === 4 || trick ? 4 : 2).forEach(([x, y]) => svg.append(s("path", { class: "spark", d: `M${x} ${y - 6} L${x + 1.8} ${y - 1.8} L${x + 6} ${y} L${x + 1.8} ${y + 1.8} L${x} ${y + 6} L${x - 1.8} ${y + 1.8} L${x - 6} ${y} L${x - 1.8} ${y - 1.8} Z`, fill: "var(--marker)", stroke: L, "stroke-width": 1 })));
+  const svg = s("svg", { viewBox: "-6 -14 132 148", class: "dog " + (m < 0 ? "n" + -m : "m" + m) + (trick ? " " + trick : "") + (happy ? " happy" : ""), width: size || 108, height: Math.round((size || 108) * 148 / 132), role: "img", "aria-label": trick ? "Newton zeigt einen Trick" : MOOD_LABEL[m] }, all);
+  if (trick === "bark") svg.append(s("text", { class: "barktxt", x: 100, y: 34, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "var(--red)", transform: "rotate(14 100 34)" }, "WUFF!"));
+  if (trick === "fart") [[98, 112, 5], [104, 106, 4], [100, 118, 3.5]].forEach(([x, y, r]) => svg.append(s("circle", { class: "puff", cx: x, cy: y, r, fill: "#b9d96a", stroke: L, "stroke-width": 1 })));
+  if (trick === "sleep") [["", 88, 34, 11], ["b", 97, 24, 14], ["c", 107, 12, 17]].forEach(([c, x, y, f]) => svg.append(s("text", { class: "zzz " + c, x, y, "font-size": f, "font-weight": 800, fill: "var(--muted)" }, "z")));
+  if (m >= 3 || happy) [[8, 20], [112, 14], [116, 70], [4, 78]].slice(0, m === 4 || happy ? 4 : 2).forEach(([x, y]) => svg.append(s("path", { class: "spark", d: `M${x} ${y - 6} L${x + 1.8} ${y - 1.8} L${x + 6} ${y} L${x + 1.8} ${y + 1.8} L${x} ${y + 6} L${x - 1.8} ${y + 1.8} L${x - 6} ${y} L${x - 1.8} ${y - 1.8} Z`, fill: "var(--marker)", stroke: L, "stroke-width": 1 })));
   return svg;
 }
 /* Kleiner Newton für die Kopfzeile. Tippen öffnet den Kleiderschrank, außer mitten im Test. */
@@ -646,6 +726,7 @@ function closetView() {
     show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Newtons Kleiderschrank" })),
       h("main", {},
         h("div", { class: "stage" }, dog(trick ? Math.max(mood, 2) : mood, 190, trick ? { trick } : null)),
+        trick ? h("p", { style: "text-align:center", class: "mark", text: TRICK_SAYS[trick] }) : null,
         h("div", { class: "card" }, h("b", { text: goalText() }),
           h("span", { class: "meter" }, h("i", { style: `width:${next ? Math.round((newton.correct % PER_ITEM) / PER_ITEM * 100) : 100}%` })),
           h("p", { class: "muted small", text: `${newton.correct} richtige Antworten bisher. Alle ${PER_ITEM} gibt es etwas Neues.` })),
@@ -875,15 +956,26 @@ function qHead(q, label) {
 function home() {
   const running = store.get("running", null), attempts = store.get("attempts", []);
   const errors = catalog.questions.filter((q) => needsTraining(q.id));
-  const main = h("main", {},
-    h("div", { class: "hero" }, h("p", { class: "muted small", text: catalog.title + " · Physik heute 2" }),
-      h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
-    coach(mood, !Object.keys(progress).length ? "Wuff! Ich bin Newton, dein Coach. Für richtige Antworten kannst du mich anziehen und tanzen lassen."
+  const greeting = !Object.keys(progress).length ? "Wuff! Ich bin Newton, dein Coach. Für richtige Antworten kannst du mich anziehen und Tricks machen lassen. Tipp mich mal an."
       : mood >= 3 ? "Du bist heute richtig gut drauf. Ich komm aus dem Wedeln nicht raus."
       : mood > 0 ? "Läuft gut heute. Noch eine Runde?"
       : mood < -1 ? "Kopf hoch. Wir üben ein Thema nach dem anderen, dann wedel ich wieder."
       : mood < 0 ? "Ein paar Fehler sind normal. Probier es gleich nochmal."
-      : "Schön, dass du da bist. Womit fangen wir an?"),
+      : "Schön, dass du da bist. Womit fangen wir an?";
+  const homeCoach = h("div", {});
+  let calm = null;
+  const paintCoach = (trick, text) => homeCoach.replaceChildren(h("div", { class: "coach" },
+    h("button", { class: "dogbtn", type: "button", "aria-label": "Newton antippen", onclick: () => {
+        const tr = randomTrick();
+        paintCoach(tr || "hop", tr ? TRICK_SAYS[tr] : "Wuff! Noch kann ich keinen Trick. Hol mir richtige Antworten.");
+        clearTimeout(calm); calm = setTimeout(() => { if (homeCoach.isConnected) paintCoach(); }, 4200); } },
+      trick === "hop" ? dog(2) : dog(trick ? Math.max(mood, 2) : mood, 108, trick ? { trick } : null)),
+    h("div", { class: "bubble" }, h("span", { text: text || greeting }))));
+  paintCoach();
+  const main = h("main", {},
+    h("div", { class: "hero" }, h("p", { class: "muted small", text: catalog.title + " · Physik heute 2" }),
+      h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
+    homeCoach,
     h("div", { class: "card" }, h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { text: "Newtons Kleiderschrank" }), h("p", { class: "muted small", text: goalText() })),
       h("button", { class: "btn", type: "button", text: "Öffnen", onclick: closetView }))),
     h("div", { class: "card" },

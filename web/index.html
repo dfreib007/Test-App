@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physik-Probetest</title>
-<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit 60 Minuten Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
+<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit 60 Minuten Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,8 @@
   --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
   --body: "Lexend", "Verdana", system-ui, sans-serif;
   --hand: "Caveat", "Segoe Script", "Comic Sans MS", cursive;
+  /* Coach Newton, der Hund: Fellfarben bleiben in beiden Themen gleich */
+  --fur: #e9b467; --fur-dark: #9b6331; --fur-light: #fcebcc; --dog-line: #1b2247; --tongue: #ff7d8f; --tear: #6ec6ff;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -192,6 +194,39 @@ details.task .body { padding: 0 14px 14px; display: flex; flex-direction: column
 .calc .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .calc .keys .btn { min-height: 52px; font-size: 20px; padding: 0; }
 .calc .keys .op { background: var(--marker); color: var(--on-marker); border-color: var(--on-marker); }
+/* Coach */
+.coach { display: flex; gap: 12px; align-items: flex-end; }
+.coach .dog { flex: none; }
+.bubble { position: relative; flex: 1; min-width: 0; background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px; }
+.bubble::before { content: ""; position: absolute; left: -9px; bottom: 16px; width: 14px; height: 14px; background: var(--card); border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+.bubble.good { border-color: var(--green); background: var(--soft-green); }
+.bubble.good::before { border-color: var(--green); background: var(--soft-green); }
+.bubble.bad { border-color: var(--red); background: var(--soft-red); }
+.bubble.bad::before { border-color: var(--red); background: var(--soft-red); }
+.bubble .mark { color: var(--red); }
+.bubble.good .mark { color: var(--green); }
+.dog { display: block; overflow: visible; }
+.dog .all, .dog .tail, .dog .tear, .dog .spark { transform-box: fill-box; }
+.dog .all { transform-origin: 50% 60%; }
+.dog .tail { transform-origin: 0% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(20deg); } }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes wiggle { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg) translateY(-4px); } }
+  @keyframes salto { 0% { transform: translateY(0) rotate(0); } 12% { transform: translateY(-16px) rotate(90deg); } 30% { transform: translateY(-16px) rotate(300deg); } 40%, 100% { transform: translateY(0) rotate(360deg); } }
+  @keyframes sob { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
+  @keyframes blink { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+  .dog.m1 .tail { animation: wag .5s ease-in-out infinite alternate; }
+  .dog.m2 .tail, .dog.m3 .tail, .dog.m4 .tail { animation: wag .22s ease-in-out infinite alternate; }
+  .dog.m2 .all { animation: hop .6s ease-in-out infinite; }
+  .dog.m3 .all { animation: wiggle .5s ease-in-out infinite; }
+  .dog.m4 .all { animation: salto 2.4s ease-in-out infinite; }
+  .dog.n3 .all { animation: sob .35s linear infinite; }
+  .dog .tear { animation: drip 1.4s ease-in infinite; }
+  .dog .spark { transform-origin: 50% 50%; animation: blink .8s ease-in-out infinite; }
+  .dog .spark:nth-of-type(2n) { animation-delay: .4s; }
+}
 .switch { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 @media (prefers-reduced-motion: no-preference) { .meter i { transition: width .4s ease; } }
 </style>
@@ -473,6 +508,63 @@ function figure(q, solved) {
   return h("div", { class: "figure" }, svg);
 }
 
+/* ---------- Coach Newton ---------- */
+let mood = (() => { const m = store.get("mood", null); return m && Date.now() - m.at < 6 * 3600 * 1000 ? m.value : 0; })();
+function setMood(v) { mood = Math.max(-3, Math.min(4, v)); store.set("mood", { value: mood, at: Date.now() }); }
+const MOOD_LABEL = { "-3": "Newton weint", "-2": "Newton ist traurig", "-1": "Newton schaut besorgt", 0: "Newton schaut aufmerksam", 1: "Newton wedelt", 2: "Newton hüpft", 3: "Newton tanzt mit Sonnenbrille", 4: "Newton schlägt einen Salto" };
+function dog(m, size) {
+  m = Math.max(-3, Math.min(4, Math.round(m)));
+  const L = "var(--dog-line)", o = { stroke: L, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" };
+  const lift = m >= 2 ? 28 : m === 1 ? 14 : m * 5, drop = m < 0 ? -m * 3 : 0;
+  const head = s("g", { transform: `translate(0 ${drop})` },
+    s("ellipse", { cx: 33, cy: 52, rx: 9, ry: 18, fill: "var(--fur-dark)", transform: `rotate(${18 + lift} 40 36)`, ...o }),
+    s("ellipse", { cx: 87, cy: 52, rx: 9, ry: 18, fill: "var(--fur-dark)", transform: `rotate(${-18 - lift} 80 36)`, ...o }),
+    s("circle", { cx: 60, cy: 54, r: 26, fill: "var(--fur)", ...o }),
+    s("path", { d: "M66 31 Q84 34 85 52 Q76 58 68 50 Q62 42 66 31 Z", fill: "var(--fur-dark)" }),
+    s("ellipse", { cx: 60, cy: 65, rx: 15, ry: 11.5, fill: "var(--fur-light)", ...o }),
+    s("ellipse", { cx: 60, cy: 58.5, rx: 5.5, ry: 4, fill: L }));
+  // Augen
+  if (m === 4) head.append(s("path", { d: "M45 49 Q50 42 55 49 M65 49 Q70 42 75 49", fill: "none", ...o }));
+  else if (m === 3) head.append(s("rect", { x: 41, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("rect", { x: 62, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("path", { d: "M58 45 H62 M41 45 L36 42 M79 45 L84 42", fill: "none", ...o }));
+  else {
+    const y = m <= -2 ? 49 : 47;
+    head.append(s("circle", { cx: 50, cy: y, r: 3.4, fill: L }), s("circle", { cx: 70, cy: y, r: 3.4, fill: L }),
+      s("circle", { cx: 51.2, cy: y - 1.2, r: 1.1, fill: "#fff" }), s("circle", { cx: 71.2, cy: y - 1.2, r: 1.1, fill: "#fff" }));
+    if (m < 0) { const k = 1.5 - m * 1.5; head.append(s("path", { d: `M44 ${40 + k} L55 ${42 - k} M65 ${42 - k} L76 ${40 + k}`, fill: "none", ...o })); }
+  }
+  // Maul
+  if (m >= 2) head.append(s("path", { d: "M51 65 Q60 80 69 65 Z", fill: L, ...o }), s("ellipse", { cx: 60, cy: 73.5, rx: 4.6, ry: m >= 3 ? 7 : 5, fill: "var(--tongue)", ...o, "stroke-width": 1.5 }));
+  else head.append(s("path", { d: m === 1 ? "M52 66 Q60 75 68 66" : m === 0 ? "M54 68 Q60 71.5 66 68" : m === -1 ? "M54 70 H66" : "M53 72 Q60 65 67 72", fill: "none", ...o }));
+  if (m === -3) head.append(s("path", { class: "tear", d: "M47 53 q-3.5 6 0 8 q3.5 -2 0 -8 Z", fill: "var(--tear)", stroke: L, "stroke-width": 1 }));
+  if (m === 4) head.append(s("polygon", { points: "60,0 47,27 73,27", fill: "var(--marker)", ...o }), s("path", { d: "M53 15 L66 12 M50 22 L70 18", fill: "none", stroke: "var(--red)", "stroke-width": 2.5 }), s("circle", { cx: 60, cy: 1, r: 4, fill: "var(--red)", ...o }));
+  const all = s("g", { class: "all" },
+    s("g", { transform: `rotate(${m < 0 ? Math.min(75, -m * 28) : 0} 82 98)` },
+      s("path", { class: "tail", d: "M82 98 Q100 96 103 76", fill: "none", stroke: L, "stroke-width": 9, "stroke-linecap": "round" }),
+      s("path", { class: "tail", d: "M82 98 Q100 96 103 76", fill: "none", stroke: "var(--fur-dark)", "stroke-width": 5, "stroke-linecap": "round" })),
+    s("ellipse", { cx: 60, cy: 96, rx: 25, ry: 21, fill: "var(--fur)", ...o }),
+    s("ellipse", { cx: 60, cy: 102, rx: 13, ry: 14, fill: "var(--fur-light)" }),
+    s("ellipse", { cx: 47, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }),
+    s("ellipse", { cx: 73, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }),
+    head);
+  const svg = s("svg", { viewBox: "-6 -8 132 134", class: "dog " + (m < 0 ? "n" + -m : "m" + m), width: size || 108, height: Math.round((size || 108) * 134 / 132), role: "img", "aria-label": MOOD_LABEL[m] }, all);
+  if (m >= 3) [[8, 20], [112, 14], [116, 70], [4, 78]].slice(0, m === 4 ? 4 : 2).forEach(([x, y]) => svg.append(s("path", { class: "spark", d: `M${x} ${y - 6} L${x + 1.8} ${y - 1.8} L${x + 6} ${y} L${x + 1.8} ${y + 1.8} L${x} ${y + 6} L${x - 1.8} ${y + 1.8} L${x - 6} ${y} L${x - 1.8} ${y - 1.8} Z`, fill: "var(--marker)", stroke: L, "stroke-width": 1 })));
+  return svg;
+}
+const SAYS = {
+  "4": ["Jaaa! Ich schlag einen Salto!", "Party! Du bist nicht zu stoppen.", "Wuff, wuff, wuff! Noch eine!"],
+  "3": ["Sonnenbrille auf. Du bist cool drauf.", "Drei am Stück! Ich tanze.", "So macht Physik Spaß."],
+  "2": ["Schon wieder richtig! Ich hüpfe vor Freude.", "Wuff! Das läuft ja.", "Mein Schwanz wedelt wie verrückt."],
+  "1": ["Wuff! Richtig.", "Sehr schön. Weiter so.", "Genau so geht das."],
+  "0": ["Fast! Ein Teil hat schon gepasst.", "Knapp daneben. Schau dir die Lösung an."],
+  "-1": ["Hm. Das üben wir noch.", "Nicht schlimm. Schau dir die Lösung an.", "Das kann jedem Hund passieren."],
+  "-2": ["Meine Ohren hängen. Lies die Erklärung, dann klappt es.", "Oje. Gemeinsam kriegen wir das hin."],
+  "-3": ["Schnüff. Mach langsam und lies genau, ich bleib bei dir.", "Ich brauch ein Leckerli. Und du eine richtige Antwort."]
+};
+const say = (m) => { const list = SAYS[String(m)] || SAYS["0"]; return list[Math.floor(Math.random() * list.length)]; };
+function coach(m, text, kind, ...extra) {
+  return h("div", { class: "coach" }, dog(m), h("div", { class: "bubble " + (kind || "") }, extra, h("span", { text })));
+}
+
 /* ---------- Aufgaben-Eingabe ---------- */
 function widget(q, inst, changed) {
   const t = Core.type(q), box = h("div", { class: "stack" });
@@ -691,6 +783,12 @@ function home() {
   const main = h("main", {},
     h("div", { class: "hero" }, h("p", { class: "muted small", text: catalog.title + " · Physik heute 2" }),
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
+    coach(mood, !Object.keys(progress).length ? "Wuff! Ich bin Newton, dein Coach. Mach was richtig und schau, was ich dann anstelle."
+      : mood >= 3 ? "Du bist heute richtig gut drauf. Ich komm aus dem Wedeln nicht raus."
+      : mood > 0 ? "Läuft gut heute. Noch eine Runde?"
+      : mood < -1 ? "Kopf hoch. Wir üben ein Thema nach dem anderen, dann wedel ich wieder."
+      : mood < 0 ? "Ein paar Fehler sind normal. Probier es gleich nochmal."
+      : "Schön, dass du da bist. Womit fangen wir an?"),
     h("div", { class: "card" },
       h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${fmt(catalog.totalPoints)} Punkte · ${slotsOf().length} Aufgaben` })),
       h("p", { class: "muted small", text: "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),
@@ -725,7 +823,7 @@ function settingsView() {
       h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }),
         h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; save(); paint(); } })))),
       h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt und deine Probetests werden gelöscht.", [
-        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; ["progress", "attempts", "running"].forEach(store.remove); home(); } }, { label: "Zurück" }]) })));
+        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; ["progress", "attempts", "running", "mood"].forEach(store.remove); home(); } }, { label: "Zurück" }]) })));
   paint();
 }
 
@@ -756,14 +854,17 @@ function practice(title, pool, errorsOnly) {
     const done = () => {
       const res = Core.grade(q, inst.answer), full = res.earned >= res.max;
       record(q.id, full);
+      // Newton: richtig macht ihn übermütiger, falsch trauriger, halb richtig beruhigt ihn.
+      if (full) setMood(Math.max(mood, 0) + 1); else if (res.earned > 0) setMood(mood - Math.sign(mood)); else setMood(Math.min(mood, 0) - 1);
       body.replaceChildren(qHead(q, "Übung " + count), h("p", { class: "prompt", text: q.prompt }),
-        h("div", { class: "verdict " + (full ? "good" : "bad") }, h("span", { class: "mark", text: `${fmt(res.earned)} / ${fmt(res.max)}` }),
+        coach(mood, say(full || res.earned === 0 ? mood : 0), full ? "good" : "bad",
+          h("span", { class: "mark", text: `${fmt(res.earned)} / ${fmt(res.max)}` }),
           h("b", { text: full ? "Richtig" : res.earned > 0 ? "Teilweise richtig" : "Noch nicht richtig" })),
         review(q, inst.answer));
       foot.replaceChildren(h("button", { class: "btn primary", type: "button", text: "Nächste Aufgabe", onclick: next }));
       window.scrollTo(0, 0);
     };
-    show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: title }), calcButton()), body, foot);
+    show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: title }), dog(mood, 40), calcButton()), body, foot);
     asking();
   };
   next();
@@ -845,6 +946,7 @@ function finish(test) {
     return { qid: it.qid, answer: it.answer, earned: res.earned };
   });
   const counted = Math.min(regular + bonus, max), g = Core.gradeFor(counted, max);
+  setMood([4, 3, 1, -1, -3][g[0] - 1]);
   const attempt = { date: Date.now(), seconds: Math.floor((Date.now() - test.startedAt) / 1000), regular, bonus, max, counted, grade: g[1], items };
   store.set("attempts", store.get("attempts", []).concat(attempt).slice(-20));
   store.remove("running");
@@ -858,6 +960,9 @@ function resultView(at, fromHistory) {
       h("div", { class: "grade" }, h("div", { class: "word", text: g[1] }),
         h("div", { class: "num", text: `${fmt(at.counted)} von ${fmt(at.max)} Punkten · ${percent} %` }),
         h("p", { class: "muted small", text: `${at.bonus > 0 ? "Davon " + fmt(at.bonus) + " Bonuspunkte · " : ""}${Math.floor(at.seconds / 60)} Minuten gebraucht` })),
+      coach([4, 3, 1, -1, -3][g[0] - 1], ["Sehr gut! Dafür gibt es einen Salto mit Partyhut.", "Gut gemacht! Ich setz die Sonnenbrille auf.",
+        "Solide. Schau dir die Fehler an, dann geht noch mehr.", "Geschafft, aber knapp. Die Fehler üben wir gemeinsam.",
+        "Schnüff. Das war noch nichts. Wir üben die Themen einzeln, dann klappt es."][g[0] - 1]),
       h("div", { class: "card" }, h("h3", { text: "Notenschlüssel" }),
         h("table", { class: "key" }, GRADES.map((row) => h("tr", { class: row[0] === g[0] ? "me" : "" }, h("td", { text: row[1] }),
           h("td", { text: row[2] ? `ab ${fmt(Core.minPoints(row[2], at.max))} Punkten` : `unter ${fmt(Core.minPoints(50, at.max))} Punkten` }))))),

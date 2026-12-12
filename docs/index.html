@@ -270,6 +270,11 @@ details.task .body { padding: 0 14px 14px; display: flex; flex-direction: column
 .item.on span { color: var(--on-marker); }
 .item:disabled { border-style: dashed; border-color: var(--line); opacity: .7; cursor: default; }
 .unlock { border: 2px dashed var(--ink); border-radius: 12px; padding: 12px 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
+.codebox { font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .06em; text-align: center; padding: 12px; border: 2px dashed var(--ink); border-radius: 12px; background: var(--card); user-select: all; }
+.err { color: var(--red); font-weight: 700; }
+.prow { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: baseline; padding: 8px 0; border-top: 1.5px solid var(--line); font-variant-numeric: tabular-nums; }
+.prow .g { font-family: var(--hand); font-size: 22px; color: var(--red); line-height: 1; }
+.prow .meter { grid-column: 1 / -1; }
 .switch { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 @media (prefers-reduced-motion: no-preference) { .meter i { transition: width .4s ease; } }
 </style>
@@ -315,6 +320,7 @@ const store = {
   set(key, value) {
     mem[key] = value;
     try { localStorage.setItem("physik.v1." + key, JSON.stringify(value)); } catch (e) {}
+    if (store.onChange) store.onChange(key);
   },
   remove(key) { delete mem[key]; try { localStorage.removeItem("physik.v1." + key); } catch (e) {} }
 };
@@ -979,6 +985,196 @@ function calculator() {
 }
 const calcButton = () => settings.calculator ? h("button", { class: "btn", type: "button", text: "Rechner", onclick: calculator }) : null;
 
+/* ---------- Familie: Lernstand und Ergebnisse in der Datenbank ----------
+   Nur aktiv, wenn cloud.json eine Supabase-Adresse enthält. Ohne sie bleibt alles auf dem Gerät. */
+let cloudCfg = null;
+let family = store.get("family", null);   // { code, childId, childName }
+const SYNC_KEYS = ["progress", "newton", "attempts"];
+const cloudOn = () => !!(cloudCfg && cloudCfg.url && cloudCfg.key);
+const prettyCode = (c) => String(c || "").replace(/(.{4})(?=.)/g, "$1-");
+const CLOUD_ERRORS = { unknown_family: "Diesen Familiencode gibt es nicht.", unknown_child: "Dieses Kind gibt es in der Familie nicht mehr.", bad_pin: "Die PIN braucht 4 bis 8 Ziffern.",
+  wrong_pin: "Die PIN stimmt nicht.", locked: "Zu viele falsche Versuche. Probier es in 15 Minuten wieder.", bad_name: "Der Name braucht 1 bis 30 Zeichen.",
+  name_taken: "Diesen Namen gibt es schon.", too_many: "Mehr als 10 Kinder gehen nicht.", offline: "Keine Verbindung. Probier es später nochmal." };
+async function rpc(fn, args) {
+  let res;
+  try {
+    res = await fetch(cloudCfg.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: cloudCfg.key, Authorization: "Bearer " + cloudCfg.key }, body: JSON.stringify(args) });
+  } catch (e) { return { error: "offline" }; }
+  if (!res.ok) return { error: "offline" };
+  try { return (await res.json()) || {}; } catch (e) { return { error: "offline" }; }
+}
+const errText = (r) => CLOUD_ERRORS[r.error] || "Das hat nicht geklappt.";
+let pushTimer = null, applying = false;
+store.onChange = (key) => {
+  if (applying || !family || !SYNC_KEYS.includes(key)) return;
+  mem.rev = (store.get("rev", 0) || 0) + 1;
+  try { localStorage.setItem("physik.v1.rev", String(mem.rev)); localStorage.setItem("physik.v1.dirty", "true"); } catch (e) {}
+  mem.dirty = true;
+  clearTimeout(pushTimer); pushTimer = setTimeout(pushState, 1500);
+};
+async function pushState() {
+  if (!cloudOn() || !family) return false;
+  const state = { rev: store.get("rev", 0) || 0, progress, newton, attempts: store.get("attempts", []) };
+  const r = await rpc("save_state", { p_code: family.code, p_child: family.childId, p_state: state });
+  if (!r.error) { mem.dirty = false; try { localStorage.setItem("physik.v1.dirty", "false"); } catch (e) {} }
+  return !r.error;
+}
+/* Übernimmt den Stand aus der Datenbank. `force` beim Wechsel des Kindes, sonst gewinnt der neuere Stand. */
+async function pullState(force) {
+  if (!cloudOn() || !family) return;
+  const r = await rpc("load_state", { p_code: family.code, p_child: family.childId });
+  if (r.error === "unknown_child" || r.error === "unknown_family") { family = null; store.remove("family"); return; }
+  if (r.error) return;
+  const remote = r.state || {};
+  if (force || (remote.rev || 0) > (store.get("rev", 0) || 0)) {
+    applying = true;
+    progress = remote.progress || {}; store.set("progress", progress);
+    newton = Object.assign({ correct: 0, wearing: [] }, remote.newton || {}); store.set("newton", newton);
+    store.set("attempts", remote.attempts || []);
+    applying = false;
+    mem.rev = remote.rev || 0; try { localStorage.setItem("physik.v1.rev", String(mem.rev)); } catch (e) {}
+  } else if (store.get("dirty", false)) await pushState();
+  await flushOutbox();
+}
+/* Testergebnisse, die noch nicht hochgeladen werden konnten. */
+async function flushOutbox() {
+  if (!cloudOn() || !family) return;
+  let box = store.get("outbox", []);
+  while (box.length) {
+    const r = await rpc("add_attempt", { p_code: family.code, p_child: box[0].childId, p_attempt: box[0].attempt });
+    if (r.error === "offline") break;
+    box = box.slice(1); store.set("outbox", box);
+  }
+}
+function queueAttempt(at) {
+  if (!cloudOn() || !family) return;
+  const detail = at.items.map((it) => ({ q: it.qid, e: it.earned, m: byId[it.qid].points }));
+  store.set("outbox", store.get("outbox", []).concat({ childId: family.childId, attempt: {
+    counted: at.counted, max: at.max, grade: at.grade, right: detail.filter((d) => d.e >= d.m).length, total: detail.length, seconds: at.seconds, detail } }));
+  flushOutbox();
+}
+function clearLocal() {
+  applying = true;
+  progress = {}; newton = { correct: 0, wearing: [] }; mood = 0;
+  ["progress", "attempts", "running", "mood", "newton", "rev", "dirty"].forEach(store.remove);
+  applying = false;
+}
+async function chooseChild(code, child, keepLocal) {
+  if (family && family.childId !== child.id) await pushState();
+  family = { code, childId: child.id, childName: child.name }; store.set("family", family);
+  if (keepLocal) { store.set("rev", (store.get("rev", 0) || 0) + 1); await pushState(); }
+  else { clearLocal(); await pullState(true); }
+}
+function signOut() { pushState(); family = null; store.remove("family"); store.remove("outbox"); clearLocal(); }
+
+/* Formular in einem Fenster: Felder, Fehlermeldung, Knopf. `run` liefert einen Fehlertext oder nichts. */
+function formSheet(title, intro, fields, action, run) {
+  const err = h("p", { class: "err", role: "alert" });
+  const inputs = fields.map((f) => h("input", Object.assign({ type: "text", id: "f-" + f.id, autocomplete: "off" }, f.attrs || {})));
+  const btn = h("button", { class: "btn primary block", type: "submit", text: action });
+  const wrap = sheet(h("form", { class: "stack", onsubmit: async (e) => {
+      e.preventDefault(); btn.disabled = true; err.textContent = "";
+      const msg = await run(inputs.map((i) => i.value.trim()), () => wrap.remove());
+      if (msg) { err.textContent = msg; btn.disabled = false; } } },
+    h("h2", { text: title }), intro ? h("p", { text: intro }) : null,
+    fields.map((f, i) => h("div", { class: "field" }, h("label", { for: "f-" + f.id, text: f.label }), inputs[i])),
+    err, btn, h("button", { class: "btn quiet block", type: "button", text: "Abbrechen", onclick: () => wrap.remove() })), true);
+  inputs[0].focus();
+}
+function newFamily(done) {
+  formSheet("Familie anlegen", "Wähle eine Eltern-PIN. Mit ihr öffnest du später die Eltern-Ansicht. Die Kinder brauchen sie nicht.",
+    [{ id: "pin", label: "Eltern-PIN (4 bis 8 Ziffern)", attrs: { inputmode: "numeric", maxlength: "8" } }], "Familie anlegen", async ([pin], close) => {
+      const r = await rpc("create_family", { p_pin: pin });
+      if (r.error) return errText(r);
+      close();
+      const wrap = sheet(h("div", {}, h("h2", { text: "Euer Familiencode" }), h("div", { class: "codebox", text: prettyCode(r.code) }),
+        h("p", { text: "Schreib den Code auf. Jedes Gerät braucht ihn einmal, und ohne ihn kommt niemand an eure Daten." }),
+        h("button", { class: "btn primary block", type: "button", text: "Weiter", onclick: () => { wrap.remove(); pickChild(r.code, done); } })), true);
+    });
+}
+function enterCode(done) {
+  formSheet("Familiencode eingeben", "Den Code habt ihr beim Anlegen der Familie bekommen.", [{ id: "code", label: "Familiencode", attrs: { autocapitalize: "characters", placeholder: "XXXX-XXXX-XXXX" } }], "Weiter", async ([code], close) => {
+    const r = await rpc("family_children", { p_code: code });
+    if (r.error) return errText(r);
+    close(); pickChild(code.toUpperCase().replace(/[^A-Z0-9]/g, ""), done, r.children);
+  });
+}
+async function pickChild(code, done, known) {
+  const children = known || ((await rpc("family_children", { p_code: code })).children || []);
+  const firstLink = !family && Object.keys(progress).length > 0;
+  const err = h("p", { class: "err", role: "alert" });
+  const name = h("input", { type: "text", id: "f-child", autocomplete: "off", maxlength: "30", placeholder: "Vorname oder Spitzname" });
+  const finish = async (child, keepLocal) => { wrap.remove(); await chooseChild(code, child, keepLocal); done(); };
+  const wrap = sheet(h("div", {}, h("h2", { text: "Wer übt auf diesem Gerät?" }),
+    children.length ? h("div", { class: "stack" }, children.map((c) => h("button", { class: "btn block", type: "button", text: c.name, onclick: () => finish(c, false) }))) : null,
+    h("form", { class: "stack", onsubmit: async (e) => { e.preventDefault(); err.textContent = "";
+        const r = await rpc("add_child", { p_code: code, p_name: name.value });
+        if (r.error) { err.textContent = errText(r); return; }
+        finish(r, firstLink); } },
+      h("div", { class: "field" }, h("label", { for: "f-child", text: children.length ? "Oder ein neues Kind anlegen" : "Name des Kindes" }), name),
+      firstLink ? h("p", { class: "muted small", text: "Der bisherige Fortschritt von diesem Gerät gehört dann diesem Kind." }) : null,
+      err, h("button", { class: "btn primary block", type: "submit", text: "Kind anlegen" })),
+    h("button", { class: "btn quiet block", type: "button", text: "Abbrechen", onclick: () => wrap.remove() })), true);
+}
+
+/* Eltern-Ansicht */
+function parentGate() {
+  if (!family) return;
+  formSheet("Eltern-Ansicht", "Gib die Eltern-PIN ein.", [{ id: "ppin", label: "Eltern-PIN", attrs: { inputmode: "numeric", maxlength: "8", type: "password" } }], "Öffnen", async ([pin], close) => {
+    await pushState();
+    const r = await rpc("parent_overview", { p_code: family.code, p_pin: pin });
+    if (r.error) return errText(r);
+    close(); parentView(r.children, pin);
+  });
+}
+function parentView(children, pin) {
+  const day = (d) => new Date(d).toLocaleDateString("de-AT", { day: "numeric", month: "numeric", year: "2-digit" });
+  const reload = async () => { const r = await rpc("parent_overview", { p_code: family.code, p_pin: pin }); if (!r.error) parentView(r.children, pin); };
+  show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Eltern-Ansicht" }), miniDog(0, false)),
+    h("main", {},
+      h("div", { class: "card" }, h("b", { text: "Familiencode" }), h("div", { class: "codebox", text: prettyCode(family.code) }),
+        h("p", { class: "muted small", text: "Jedes weitere Gerät braucht diesen Code einmal." })),
+      !children.length ? h("p", { text: "Noch kein Kind angelegt." }) : null,
+      children.map((c) => {
+        const prog = c.progress || {}, tests = c.attempts || [];
+        const best = tests.reduce((m, a) => Math.max(m, a.counted / a.max), 0);
+        return h("div", { class: "card" },
+          h("div", { class: "row" }, h("h2", { class: "grow", text: c.name }), h("span", { class: "muted small", text: "zuletzt aktiv " + day(c.updated_at) })),
+          h("p", { text: `${c.correct} richtige Antworten insgesamt · ${tests.length} ${tests.length === 1 ? "Probetest" : "Probetests"}` + (tests.length ? ` · bester ${Math.round(best * 100)} %` : "") }),
+          h("h3", { text: "Themen" }),
+          catalog.topics.map((t) => { const qs = catalog.questions.filter((q) => q.topic === t.id), ok = qs.filter((q) => prog[q.id] && prog[q.id].streak > 0).length, weak = qs.filter((q) => prog[q.id] && prog[q.id].weight > 1).length;
+            return h("div", { class: "prow" }, h("span", { text: t.title }), h("span", {}), h("span", { class: "muted small", text: `${ok} von ${qs.length}` + (weak ? ` · ${weak} unsicher` : "") }),
+              h("span", { class: "meter" }, h("i", { style: `width:${Math.round(ok / qs.length * 100)}%` }))); }),
+          h("h3", { text: "Probetests" }),
+          tests.length ? tests.map((a) => { const wrong = (a.detail || []).filter((d) => d.e < d.m && byId[d.q]);
+            return h("details", {}, h("summary", { class: "prow", style: "cursor:pointer" }, h("span", { text: day(a.taken_at) }),
+                h("span", { text: `${fmt(a.counted)} von ${fmt(a.max)} P · ${a.right} von ${a.total} richtig · ${Math.round(a.seconds / 60)} min` }), h("span", { class: "g", text: a.grade }),
+                h("span", { class: "meter" }, h("i", { style: `width:${Math.round(a.counted / a.max * 100)}%` }))),
+              wrong.length ? h("div", { class: "stack", style: "padding:4px 0 10px" }, h("p", { class: "muted small", text: "Nicht voll gelöst:" }),
+                wrong.map((d) => h("p", { class: "small", text: `${byId[d.q].slot || ""} ${byId[d.q].prompt} (${fmt(d.e)} von ${fmt(d.m)} P)` }))) : h("p", { class: "muted small", text: "Alles richtig." })); })
+            : h("p", { class: "muted small", text: "Noch kein Probetest abgegeben." }),
+          h("button", { class: "btn danger", type: "button", text: `${c.name} entfernen`, onclick: () => ask(`${c.name} entfernen?`, "Lernstand und Ergebnisse dieses Kindes werden gelöscht.", [
+            { label: "Ja, entfernen", kind: "danger", run: async () => { await rpc("remove_child", { p_code: family.code, p_pin: pin, p_child: c.id }); if (family.childId === c.id) { signOut(); home(); } else reload(); } }, { label: "Zurück" }]) }));
+      }),
+      h("button", { class: "btn danger block", type: "button", text: "Familie und alle Daten löschen", onclick: () => ask("Alles löschen?", "Die Familie, alle Kinder und alle Ergebnisse werden aus der Datenbank gelöscht.", [
+        { label: "Ja, alles löschen", kind: "danger", run: async () => { const r = await rpc("delete_family", { p_code: family.code, p_pin: pin }); if (!r.error) { family = null; store.remove("family"); store.remove("outbox"); clearLocal(); home(); } } }, { label: "Zurück" }]) })));
+}
+function familyCard(refresh) {
+  if (!cloudOn()) return null;
+  if (!family) return h("div", { class: "card" }, h("b", { text: "Familie" }),
+    h("p", { class: "muted small", text: "Mit einem Familiencode sehen Eltern die Ergebnisse, und mehrere Kinder können getrennt üben. Lernstand und Testergebnisse werden dafür in einer Datenbank gespeichert." }),
+    h("button", { class: "btn block", type: "button", text: "Familie anlegen", onclick: () => newFamily(refresh) }),
+    h("button", { class: "btn block", type: "button", text: "Familiencode eingeben", onclick: () => enterCode(refresh) }));
+  return h("div", { class: "card" }, h("b", { text: "Familie" }),
+    h("p", { text: `Auf diesem Gerät übt ${family.childName}.` }),
+    h("p", { class: "muted small", text: store.get("dirty", false) ? "Der letzte Stand ist noch nicht hochgeladen." : "Der Stand ist in der Datenbank gespeichert." }),
+    h("button", { class: "btn block", type: "button", text: "Kind wechseln", onclick: () => pickChild(family.code, refresh) }),
+    h("button", { class: "btn block", type: "button", text: "Eltern-Ansicht", onclick: parentGate }),
+    h("button", { class: "btn quiet block", type: "button", text: "Abmelden", onclick: () => ask("Abmelden?", "Der Lernstand bleibt in der Datenbank. Von diesem Gerät wird er entfernt.", [
+      { label: "Abmelden", kind: "primary", run: () => { signOut(); refresh(); } }, { label: "Zurück" }]) }));
+}
+
 /* ---------- Ansichten ---------- */
 function show(...nodes) { clearInterval(tick); tick = null; app.replaceChildren(...nodes); window.scrollTo(0, 0); }
 function qHead(q, label) {
@@ -1005,7 +1201,7 @@ function home() {
     h("div", { class: "bubble" }, h("span", { text: text || greeting }))));
   paintCoach();
   const main = h("main", {},
-    h("div", { class: "hero" }, h("p", { class: "muted small", text: catalog.title + " · Physik heute 2" }),
+    h("div", { class: "hero" }, h("p", { class: "muted small", text: (family ? "Hallo " + family.childName + " · " : "") + catalog.title + " · Physik heute 2" }),
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
     homeCoach,
     h("div", { class: "card" }, h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { text: "Newtons Kleiderschrank" }), h("p", { class: "muted small", text: goalText() })),
@@ -1029,7 +1225,7 @@ function home() {
       h("span", { text: new Date(at.date).toLocaleDateString("de-AT", { day: "numeric", month: "numeric" }) }),
       h("span", { text: `${fmt(at.counted)} von ${fmt(at.max)} Punkten` }), h("span", { class: "g", text: at.grade })))) : null,
     h("button", { class: "btn quiet block", type: "button", text: "Einstellungen", onclick: settingsView }),
-    h("p", { class: "muted small", text: "Dein Fortschritt wird nur auf diesem Gerät gespeichert." }));
+    h("p", { class: "muted small", text: family ? "Dein Fortschritt wird für eure Familie gespeichert." : "Dein Fortschritt wird nur auf diesem Gerät gespeichert." }));
   show(main);
 }
 
@@ -1040,6 +1236,7 @@ function settingsView() {
     h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Einstellungen" }), miniDog(mood, true)),
     h("main", {},
       coach(mood, "Hier stellst du ein, wie wir üben."),
+      familyCard(paint),
       h("div", { class: "card" }, h("div", { class: "switch" }, h("div", {}, h("b", { text: "Rechner" }), h("p", { class: "muted small", text: "Beim echten Test ist ein Taschenrechner erlaubt." })),
         h("button", { class: "chip" + (settings.calculator ? " on" : ""), type: "button", "aria-pressed": String(settings.calculator), text: settings.calculator ? "An" : "Aus", onclick: () => { settings.calculator = !settings.calculator; save(); paint(); } }))),
       h("div", { class: "card" }, h("b", { text: "Rückmeldung im Probetest" }), h("p", { class: "muted small", text: "Beim echten Test gibt es die Lösungen erst nach der Abgabe." }),
@@ -1047,7 +1244,7 @@ function settingsView() {
       h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }),
         h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; save(); paint(); } })))),
       h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt, deine Probetests und Newtons Sachen werden gelöscht.", [
-        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["progress", "attempts", "running", "mood", "newton"].forEach(store.remove); home(); } }, { label: "Zurück" }]) })));
+        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["attempts", "running", "mood"].forEach(store.remove); store.set("progress", progress); store.set("newton", newton); store.set("attempts", []); home(); } }, { label: "Zurück" }]) })));
   paint();
 }
 
@@ -1195,6 +1392,7 @@ function finish(test) {
   const attempt = { date: Date.now(), seconds: Math.floor((Date.now() - test.startedAt) / 1000), regular, bonus, max, counted, grade: g[1], items };
   store.set("attempts", store.get("attempts", []).concat(attempt).slice(-20));
   store.remove("running");
+  queueAttempt(attempt);
   resultView(attempt, false, fresh);
 }
 function resultView(at, fromHistory, fresh) {
@@ -1228,6 +1426,14 @@ fetch("questions.json").then((r) => { if (!r.ok) throw new Error(r.status); retu
   const running = store.get("running", null);
   if (running && !running.items.every((it) => byId[it.qid])) store.remove("running");
   home();
+  // Familie: Einstellungen laden und den Stand abgleichen. Scheitert das, läuft die App normal weiter.
+  fetch("cloud.json").then((r) => r.ok ? r.json() : null).then(async (cfg) => {
+    cloudCfg = cfg;
+    if (!cloudOn() || !family) return;
+    const before = store.get("rev", 0);
+    await pullState(false);
+    if ((store.get("rev", 0) !== before || !family) && document.querySelector(".hero")) home();
+  }).catch(() => {});
 }).catch(() => {
   app.replaceChildren(h("main", {}, h("h2", { text: "Die Aufgaben konnten nicht geladen werden" }), h("p", { text: "Lade die Seite neu. Wenn das nicht hilft, fehlt die Datei mit den Aufgaben." })));
 });

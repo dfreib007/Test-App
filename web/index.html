@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physik-Probetest</title>
-<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit 60 Minuten Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
+<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit 60 Minuten Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig; für je drei richtige Antworten schaltet man Kappe, Hose, Tanzen und mehr für ihn frei. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -220,13 +220,26 @@ details.task .body { padding: 0 14px 14px; display: flex; flex-direction: column
   .dog.m1 .tail { animation: wag .5s ease-in-out infinite alternate; }
   .dog.m2 .tail, .dog.m3 .tail, .dog.m4 .tail { animation: wag .22s ease-in-out infinite alternate; }
   .dog.m2 .all { animation: hop .6s ease-in-out infinite; }
-  .dog.m3 .all { animation: wiggle .5s ease-in-out infinite; }
-  .dog.m4 .all { animation: salto 2.4s ease-in-out infinite; }
+  .dog.m3 .all { animation: hop .45s ease-in-out infinite; }
+  .dog.m4 .all { animation: hop .32s ease-in-out infinite; }
+  .dog.dance .all { animation: wiggle .5s ease-in-out infinite; }
+  .dog.salto .all { animation: salto 2.4s ease-in-out infinite; }
+  .dog.dance .tail, .dog.salto .tail { animation: wag .22s ease-in-out infinite alternate; }
   .dog.n3 .all { animation: sob .35s linear infinite; }
   .dog .tear { animation: drip 1.4s ease-in infinite; }
   .dog .spark { transform-origin: 50% 50%; animation: blink .8s ease-in-out infinite; }
   .dog .spark:nth-of-type(2n) { animation-delay: .4s; }
 }
+.dogbtn { background: none; border: 0; padding: 0; flex: none; border-radius: 12px; }
+.stage { display: flex; justify-content: center; padding: 8px 0 0; }
+.closet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--card); }
+.item b { font-family: var(--display); font-weight: 600; }
+.item span { font-size: 14px; color: var(--muted); }
+.item.on { background: var(--marker); color: var(--on-marker); border-color: var(--on-marker); box-shadow: 3px 3px 0 var(--shadow); }
+.item.on span { color: var(--on-marker); }
+.item:disabled { border-style: dashed; border-color: var(--line); opacity: .7; cursor: default; }
+.unlock { border: 2px dashed var(--ink); border-radius: 12px; padding: 12px 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
 .switch { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 @media (prefers-reduced-motion: no-preference) { .meter i { transition: width .4s ease; } }
 </style>
@@ -511,9 +524,47 @@ function figure(q, solved) {
 /* ---------- Coach Newton ---------- */
 let mood = (() => { const m = store.get("mood", null); return m && Date.now() - m.at < 6 * 3600 * 1000 ? m.value : 0; })();
 function setMood(v) { mood = Math.max(-3, Math.min(4, v)); store.set("mood", { value: mood, at: Date.now() }); }
-const MOOD_LABEL = { "-3": "Newton weint", "-2": "Newton ist traurig", "-1": "Newton schaut besorgt", 0: "Newton schaut aufmerksam", 1: "Newton wedelt", 2: "Newton hüpft", 3: "Newton tanzt mit Sonnenbrille", 4: "Newton schlägt einen Salto" };
-function dog(m, size) {
+const MOOD_LABEL = { "-3": "Newton weint", "-2": "Newton ist traurig", "-1": "Newton schaut besorgt", 0: "Newton schaut aufmerksam", 1: "Newton wedelt", 2: "Newton hüpft", 3: "Newton hüpft wild", 4: "Newton ist außer sich vor Freude" };
+
+/* Belohnungen: alle 3 richtigen Antworten gibt es etwas Neues für Newton. */
+const PER_ITEM = 3;
+const ITEMS = [
+  { id: "cap", name: "Kappe", to: "zur Kappe", slot: "head", on: "Aufsetzen" },
+  { id: "pants", name: "Hose", to: "zur Hose", slot: "legs", on: "Anziehen" },
+  { id: "dance", name: "Tanzen", to: "zum Tanzen", trick: true },
+  { id: "shades", name: "Sonnenbrille", to: "zur Sonnenbrille", slot: "eyes", on: "Aufsetzen" },
+  { id: "scarf", name: "Halstuch", to: "zum Halstuch", slot: "neck", on: "Umbinden" },
+  { id: "salto", name: "Salto", to: "zum Salto", trick: true },
+  { id: "shoes", name: "Schuhe", to: "zu den Schuhen", slot: "feet", on: "Anziehen" },
+  { id: "cape", name: "Umhang", to: "zum Umhang", slot: "back", on: "Umhängen" },
+  { id: "crown", name: "Krone", to: "zur Krone", slot: "head", on: "Aufsetzen" },
+  { id: "party", name: "Partyhut", to: "zum Partyhut", slot: "head", on: "Aufsetzen" }
+];
+let newton = Object.assign({ correct: 0, wearing: [] }, store.get("newton", {}));
+const saveNewton = () => store.set("newton", newton);
+const unlockedCount = () => Math.min(ITEMS.length, Math.floor(newton.correct / PER_ITEM));
+const has = (id) => ITEMS.findIndex((i) => i.id === id) < unlockedCount();
+const nextItem = () => ITEMS[unlockedCount()] || null;
+const toNext = () => PER_ITEM - newton.correct % PER_ITEM;
+/* Zählt richtige Antworten und gibt zurück, was neu dazugekommen ist. */
+function addCorrect(n) {
+  const before = unlockedCount();
+  newton.correct += n; saveNewton();
+  return ITEMS.slice(before, unlockedCount());
+}
+function toggleWear(id) {
+  const item = ITEMS.find((i) => i.id === id);
+  if (newton.wearing.includes(id)) newton.wearing = newton.wearing.filter((w) => w !== id);
+  else newton.wearing = newton.wearing.filter((w) => ITEMS.find((i) => i.id === w).slot !== item.slot).concat(id);
+  saveNewton();
+}
+const goalText = () => { const n = nextItem(); return n ? `Noch ${toNext()} richtige ${toNext() === 1 ? "Antwort" : "Antworten"} bis ${n.to}.` : "Du hast alles für mich freigespielt."; };
+
+function dog(m, size, opts) {
+  opts = opts || {};
   m = Math.max(-3, Math.min(4, Math.round(m)));
+  const wear = new Set(opts.wearing || newton.wearing.filter(has));
+  const trick = opts.trick || (m === 4 && has("salto") ? "salto" : m >= 3 && has("dance") ? "dance" : "");
   const L = "var(--dog-line)", o = { stroke: L, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" };
   const lift = m >= 2 ? 28 : m === 1 ? 14 : m * 5, drop = m < 0 ? -m * 3 : 0;
   const head = s("g", { transform: `translate(0 ${drop})` },
@@ -524,35 +575,58 @@ function dog(m, size) {
     s("ellipse", { cx: 60, cy: 65, rx: 15, ry: 11.5, fill: "var(--fur-light)", ...o }),
     s("ellipse", { cx: 60, cy: 58.5, rx: 5.5, ry: 4, fill: L }));
   // Augen
-  if (m === 4) head.append(s("path", { d: "M45 49 Q50 42 55 49 M65 49 Q70 42 75 49", fill: "none", ...o }));
-  else if (m === 3) head.append(s("rect", { x: 41, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("rect", { x: 62, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("path", { d: "M58 45 H62 M41 45 L36 42 M79 45 L84 42", fill: "none", ...o }));
+  if (wear.has("shades")) head.append(s("rect", { x: 41, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("rect", { x: 62, y: 41, width: 17, height: 11, rx: 4, fill: L }), s("path", { d: "M58 45 H62 M41 45 L36 42 M79 45 L84 42", fill: "none", ...o }));
+  else if (m === 4) head.append(s("path", { d: "M45 49 Q50 42 55 49 M65 49 Q70 42 75 49", fill: "none", ...o }));
   else {
     const y = m <= -2 ? 49 : 47;
     head.append(s("circle", { cx: 50, cy: y, r: 3.4, fill: L }), s("circle", { cx: 70, cy: y, r: 3.4, fill: L }),
       s("circle", { cx: 51.2, cy: y - 1.2, r: 1.1, fill: "#fff" }), s("circle", { cx: 71.2, cy: y - 1.2, r: 1.1, fill: "#fff" }));
-    if (m < 0) { const k = 1.5 - m * 1.5; head.append(s("path", { d: `M44 ${40 + k} L55 ${42 - k} M65 ${42 - k} L76 ${40 + k}`, fill: "none", ...o })); }
   }
+  if (m < 0 && !wear.has("cap")) { const k = 1.5 - m * 1.5; head.append(s("path", { d: `M44 ${40 + k} L55 ${42 - k} M65 ${42 - k} L76 ${40 + k}`, fill: "none", ...o })); }
   // Maul
-  if (m >= 2) head.append(s("path", { d: "M51 65 Q60 80 69 65 Z", fill: L, ...o }), s("ellipse", { cx: 60, cy: 73.5, rx: 4.6, ry: m >= 3 ? 7 : 5, fill: "var(--tongue)", ...o, "stroke-width": 1.5 }));
+  if (m >= 2 || trick) head.append(s("path", { d: "M51 65 Q60 80 69 65 Z", fill: L, ...o }), s("ellipse", { cx: 60, cy: 73.5, rx: 4.6, ry: m >= 3 ? 7 : 5, fill: "var(--tongue)", ...o, "stroke-width": 1.5 }));
   else head.append(s("path", { d: m === 1 ? "M52 66 Q60 75 68 66" : m === 0 ? "M54 68 Q60 71.5 66 68" : m === -1 ? "M54 70 H66" : "M53 72 Q60 65 67 72", fill: "none", ...o }));
   if (m === -3) head.append(s("path", { class: "tear", d: "M47 53 q-3.5 6 0 8 q3.5 -2 0 -8 Z", fill: "var(--tear)", stroke: L, "stroke-width": 1 }));
-  if (m === 4) head.append(s("polygon", { points: "60,0 47,27 73,27", fill: "var(--marker)", ...o }), s("path", { d: "M53 15 L66 12 M50 22 L70 18", fill: "none", stroke: "var(--red)", "stroke-width": 2.5 }), s("circle", { cx: 60, cy: 1, r: 4, fill: "var(--red)", ...o }));
-  const all = s("g", { class: "all" },
-    s("g", { transform: `rotate(${m < 0 ? Math.min(75, -m * 28) : 0} 82 98)` },
+  // Kopfbedeckung
+  if (wear.has("cap")) head.append(s("path", { d: "M36 40 Q22 39 17 46 Q30 49 46 42 Z", fill: "#b92f35", ...o }), s("path", { d: "M36 41 Q36 23 60 22 Q84 23 84 41 Q60 34 36 41 Z", fill: "#e5484d", ...o }), s("circle", { cx: 60, cy: 22, r: 2.6, fill: "#fff", stroke: L, "stroke-width": 1.5 }));
+  if (wear.has("crown")) head.append(s("path", { d: "M43 32 L42 13 L52 23 L60 9 L68 23 L78 13 L77 32 Q60 27 43 32 Z", fill: "#ffcf33", ...o }), s("circle", { cx: 60, cy: 24, r: 2.6, fill: "#e5484d" }), s("circle", { cx: 49, cy: 26, r: 1.8, fill: "#3f7bd9" }), s("circle", { cx: 71, cy: 26, r: 1.8, fill: "#3f7bd9" }));
+  if (wear.has("party")) head.append(s("polygon", { points: "60,0 47,28 73,28", fill: "#ffd94d", ...o }), s("path", { d: "M53 15 L66 12 M50 22 L70 18", fill: "none", stroke: "#e5484d", "stroke-width": 2.5 }), s("circle", { cx: 60, cy: 1, r: 4, fill: "#e5484d", ...o }));
+
+  const all = s("g", { class: "all" });
+  if (wear.has("cape")) all.append(s("path", { d: "M42 80 Q18 98 16 122 Q60 112 104 122 Q102 98 78 80 Z", fill: "#7b4fd6", ...o }));
+  all.append(
+    s("g", { transform: `rotate(${m < 0 && !trick ? Math.min(75, -m * 28) : 0} 82 98)` },
       s("path", { class: "tail", d: "M82 98 Q100 96 103 76", fill: "none", stroke: L, "stroke-width": 9, "stroke-linecap": "round" }),
       s("path", { class: "tail", d: "M82 98 Q100 96 103 76", fill: "none", stroke: "var(--fur-dark)", "stroke-width": 5, "stroke-linecap": "round" })),
     s("ellipse", { cx: 60, cy: 96, rx: 25, ry: 21, fill: "var(--fur)", ...o }),
-    s("ellipse", { cx: 60, cy: 102, rx: 13, ry: 14, fill: "var(--fur-light)" }),
-    s("ellipse", { cx: 47, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }),
-    s("ellipse", { cx: 73, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }),
-    head);
-  const svg = s("svg", { viewBox: "-6 -8 132 134", class: "dog " + (m < 0 ? "n" + -m : "m" + m), width: size || 108, height: Math.round((size || 108) * 134 / 132), role: "img", "aria-label": MOOD_LABEL[m] }, all);
-  if (m >= 3) [[8, 20], [112, 14], [116, 70], [4, 78]].slice(0, m === 4 ? 4 : 2).forEach(([x, y]) => svg.append(s("path", { class: "spark", d: `M${x} ${y - 6} L${x + 1.8} ${y - 1.8} L${x + 6} ${y} L${x + 1.8} ${y + 1.8} L${x} ${y + 6} L${x - 1.8} ${y + 1.8} L${x - 6} ${y} L${x - 1.8} ${y - 1.8} Z`, fill: "var(--marker)", stroke: L, "stroke-width": 1 })));
+    s("ellipse", { cx: 60, cy: 102, rx: 13, ry: 14, fill: "var(--fur-light)" }));
+  if (wear.has("pants")) all.append(s("path", { d: "M35.5 99 Q60 106 84.5 99 Q86 112 76 117 L64 117 L60 109 L56 117 L44 117 Q34 112 35.5 99 Z", fill: "#3f7bd9", ...o }), s("path", { d: "M37 103 Q60 110 83 103", fill: "none", stroke: "#fff", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+  if (wear.has("shoes")) [47, 73].forEach((x) => all.append(s("path", { d: `M${x - 10} 113 Q${x - 10} 108 ${x - 3} 108 L${x + 3} 108 Q${x + 10} 108 ${x + 10} 115 L${x + 10} 120 L${x - 10} 120 Z`, fill: "#e5484d", ...o }), s("path", { d: `M${x - 10} 119 H${x + 10}`, stroke: "#fff", "stroke-width": 2.5 }), s("path", { d: `M${x - 3} 111 H${x + 3}`, stroke: "#fff", "stroke-width": 1.5, "stroke-linecap": "round" })));
+  else all.append(s("ellipse", { cx: 47, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }), s("ellipse", { cx: 73, cy: 116, rx: 9.5, ry: 5.5, fill: "var(--fur-light)", ...o }));
+  if (wear.has("scarf")) all.append(s("path", { d: `M41 ${77 + drop} Q60 ${86 + drop} 79 ${77 + drop} L61 ${97 + drop} Z`, fill: "#ffd94d", ...o }), s("circle", { cx: 60, cy: 88 + drop, r: 1.6, fill: "#e5484d" }), s("circle", { cx: 53, cy: 83 + drop, r: 1.6, fill: "#e5484d" }), s("circle", { cx: 67, cy: 83 + drop, r: 1.6, fill: "#e5484d" }));
+  all.append(head);
+  const svg = s("svg", { viewBox: "-6 -8 132 134", class: "dog " + (m < 0 ? "n" + -m : "m" + m) + (trick ? " " + trick : ""), width: size || 108, height: Math.round((size || 108) * 134 / 132), role: "img", "aria-label": MOOD_LABEL[m] }, all);
+  if (m >= 3 || trick) [[8, 20], [112, 14], [116, 70], [4, 78]].slice(0, m === 4 || trick ? 4 : 2).forEach(([x, y]) => svg.append(s("path", { class: "spark", d: `M${x} ${y - 6} L${x + 1.8} ${y - 1.8} L${x + 6} ${y} L${x + 1.8} ${y + 1.8} L${x} ${y + 6} L${x - 1.8} ${y + 1.8} L${x - 6} ${y} L${x - 1.8} ${y - 1.8} Z`, fill: "var(--marker)", stroke: L, "stroke-width": 1 })));
   return svg;
 }
+/* Kleiner Newton für die Kopfzeile. Tippen öffnet den Kleiderschrank, außer mitten im Test. */
+function miniDog(m, link) {
+  return link ? h("button", { class: "dogbtn", type: "button", "aria-label": "Newtons Kleiderschrank öffnen", onclick: closetView }, dog(m, 40)) : dog(m, 40);
+}
+/* Meldung, wenn es etwas Neues für Newton gibt. `refresh` zeichnet Newton danach neu. */
+function unlockNote(items, refresh) {
+  if (!items.length) return null;
+  return h("div", { class: "unlock" }, items.map((item) => {
+    const btn = h("button", { class: "btn primary", type: "button", text: item.trick ? "Zeig her!" : item.on, onclick: () => {
+      if (item.trick) refresh(item.id); else { if (!newton.wearing.includes(item.id)) toggleWear(item.id); refresh(); }
+      btn.disabled = true; } });
+    return h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { text: "Neu für Newton: " + item.name }),
+      h("p", { class: "muted small", text: item.trick ? "Das kann er jetzt auf Kommando." : "Du findest es auch im Kleiderschrank." })), btn);
+  }));
+}
 const SAYS = {
-  "4": ["Jaaa! Ich schlag einen Salto!", "Party! Du bist nicht zu stoppen.", "Wuff, wuff, wuff! Noch eine!"],
-  "3": ["Sonnenbrille auf. Du bist cool drauf.", "Drei am Stück! Ich tanze.", "So macht Physik Spaß."],
+  "4": ["Jaaa! Ich dreh völlig durch!", "Party! Du bist nicht zu stoppen.", "Wuff, wuff, wuff! Noch eine!"],
+  "3": ["Du bist richtig cool drauf.", "Drei am Stück! Ich kann nicht stillsitzen.", "So macht Physik Spaß."],
   "2": ["Schon wieder richtig! Ich hüpfe vor Freude.", "Wuff! Das läuft ja.", "Mein Schwanz wedelt wie verrückt."],
   "1": ["Wuff! Richtig.", "Sehr schön. Weiter so.", "Genau so geht das."],
   "0": ["Fast! Ein Teil hat schon gepasst.", "Knapp daneben. Schau dir die Lösung an."],
@@ -563,6 +637,27 @@ const SAYS = {
 const say = (m) => { const list = SAYS[String(m)] || SAYS["0"]; return list[Math.floor(Math.random() * list.length)]; };
 function coach(m, text, kind, ...extra) {
   return h("div", { class: "coach" }, dog(m), h("div", { class: "bubble " + (kind || "") }, extra, h("span", { text })));
+}
+
+/* Kleiderschrank */
+function closetView() {
+  const paint = (trick) => {
+    const done = unlockedCount(), next = nextItem();
+    show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Newtons Kleiderschrank" })),
+      h("main", {},
+        h("div", { class: "stage" }, dog(trick ? Math.max(mood, 2) : mood, 190, trick ? { trick } : null)),
+        h("div", { class: "card" }, h("b", { text: goalText() }),
+          h("span", { class: "meter" }, h("i", { style: `width:${next ? Math.round((newton.correct % PER_ITEM) / PER_ITEM * 100) : 100}%` })),
+          h("p", { class: "muted small", text: `${newton.correct} richtige Antworten bisher. Alle ${PER_ITEM} gibt es etwas Neues.` })),
+        h("div", { class: "closet" }, ITEMS.map((item, i) => {
+          const open = i < done, on = newton.wearing.includes(item.id);
+          return h("button", { class: "item" + (open && on ? " on" : ""), type: "button", disabled: !open, "aria-pressed": item.trick || !open ? null : String(on),
+            onclick: () => { if (item.trick) paint(item.id); else { toggleWear(item.id); paint(); } } },
+            h("b", { text: item.name }),
+            h("span", { text: !open ? `ab ${(i + 1) * PER_ITEM} richtigen Antworten` : item.trick ? "Antippen: Newton legt los" : on ? "hat er an" : item.on })); })),
+        h("button", { class: "btn quiet block", type: "button", disabled: !newton.wearing.length, text: "Alles ausziehen", onclick: () => { newton.wearing = []; saveNewton(); paint(); } })));
+  };
+  paint();
 }
 
 /* ---------- Aufgaben-Eingabe ---------- */
@@ -783,12 +878,14 @@ function home() {
   const main = h("main", {},
     h("div", { class: "hero" }, h("p", { class: "muted small", text: catalog.title + " · Physik heute 2" }),
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
-    coach(mood, !Object.keys(progress).length ? "Wuff! Ich bin Newton, dein Coach. Mach was richtig und schau, was ich dann anstelle."
+    coach(mood, !Object.keys(progress).length ? "Wuff! Ich bin Newton, dein Coach. Für richtige Antworten kannst du mich anziehen und tanzen lassen."
       : mood >= 3 ? "Du bist heute richtig gut drauf. Ich komm aus dem Wedeln nicht raus."
       : mood > 0 ? "Läuft gut heute. Noch eine Runde?"
       : mood < -1 ? "Kopf hoch. Wir üben ein Thema nach dem anderen, dann wedel ich wieder."
       : mood < 0 ? "Ein paar Fehler sind normal. Probier es gleich nochmal."
       : "Schön, dass du da bist. Womit fangen wir an?"),
+    h("div", { class: "card" }, h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { text: "Newtons Kleiderschrank" }), h("p", { class: "muted small", text: goalText() })),
+      h("button", { class: "btn", type: "button", text: "Öffnen", onclick: closetView }))),
     h("div", { class: "card" },
       h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${fmt(catalog.totalPoints)} Punkte · ${slotsOf().length} Aufgaben` })),
       h("p", { class: "muted small", text: "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),
@@ -816,14 +913,15 @@ function settingsView() {
   const save = () => store.set("settings", settings);
   const minutes = [30, 45, 60, 75];
   const paint = () => show(
-    h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Einstellungen" })),
+    h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Einstellungen" }), miniDog(mood, true)),
     h("main", {},
+      coach(mood, "Hier stellst du ein, wie wir üben."),
       h("div", { class: "card" }, h("div", { class: "switch" }, h("div", {}, h("b", { text: "Rechner" }), h("p", { class: "muted small", text: "Beim echten Test ist ein Taschenrechner erlaubt." })),
         h("button", { class: "chip" + (settings.calculator ? " on" : ""), type: "button", "aria-pressed": String(settings.calculator), text: settings.calculator ? "An" : "Aus", onclick: () => { settings.calculator = !settings.calculator; save(); paint(); } }))),
       h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }),
         h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; save(); paint(); } })))),
-      h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt und deine Probetests werden gelöscht.", [
-        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; ["progress", "attempts", "running", "mood"].forEach(store.remove); home(); } }, { label: "Zurück" }]) })));
+      h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt, deine Probetests und Newtons Sachen werden gelöscht.", [
+        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["progress", "attempts", "running", "mood", "newton"].forEach(store.remove); home(); } }, { label: "Zurück" }]) })));
   paint();
 }
 
@@ -856,15 +954,18 @@ function practice(title, pool, errorsOnly) {
       record(q.id, full);
       // Newton: richtig macht ihn übermütiger, falsch trauriger, halb richtig beruhigt ihn.
       if (full) setMood(Math.max(mood, 0) + 1); else if (res.earned > 0) setMood(mood - Math.sign(mood)); else setMood(Math.min(mood, 0) - 1);
-      body.replaceChildren(qHead(q, "Übung " + count), h("p", { class: "prompt", text: q.prompt }),
-        coach(mood, say(full || res.earned === 0 ? mood : 0), full ? "good" : "bad",
-          h("span", { class: "mark", text: `${fmt(res.earned)} / ${fmt(res.max)}` }),
-          h("b", { text: full ? "Richtig" : res.earned > 0 ? "Teilweise richtig" : "Noch nicht richtig" })),
-        review(q, inst.answer));
+      const fresh = full ? addCorrect(1) : [], line = say(full || res.earned === 0 ? mood : 0);
+      const slot = h("div", {});
+      const paintCoach = (trick) => slot.replaceChildren(h("div", { class: "coach" }, dog(trick ? Math.max(mood, 2) : mood, 108, trick ? { trick } : null),
+        h("div", { class: "bubble " + (full ? "good" : "bad") }, h("span", { class: "mark", text: `${fmt(res.earned)} / ${fmt(res.max)}` }),
+          h("b", { text: full ? "Richtig" : res.earned > 0 ? "Teilweise richtig" : "Noch nicht richtig" }),
+          h("span", { text: line }), full && nextItem() && !fresh.length ? h("span", { class: "small muted", text: goalText() }) : null)));
+      paintCoach();
+      body.replaceChildren(qHead(q, "Übung " + count), h("p", { class: "prompt", text: q.prompt }), slot, unlockNote(fresh, paintCoach) || "", review(q, inst.answer));
       foot.replaceChildren(h("button", { class: "btn primary", type: "button", text: "Nächste Aufgabe", onclick: next }));
       window.scrollTo(0, 0);
     };
-    show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: title }), dog(mood, 40), calcButton()), body, foot);
+    show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: title }), miniDog(mood, false), calcButton()), body, foot);
     asking();
   };
   next();
@@ -915,7 +1016,7 @@ function testView(test) {
               : h("button", { class: "btn primary", type: "button", text: "Weiter →", onclick: () => go(i + 1) }));
     window.scrollTo(0, 0);
   };
-  show(h("div", { class: "bar" }, ov, timer, calcButton()), body, foot);
+  show(h("div", { class: "bar" }, ov, timer, miniDog(0, false), calcButton()), body, foot);
   go(Math.min(test.idx, test.items.length - 1));
   clock(); tick = setInterval(clock, 1000);
 }
@@ -928,8 +1029,8 @@ function selfRate(test) {
   if (!open.length) return finish(test);
   const paint = () => {
     const missing = open.filter((it) => it.answer.rating == null).length;
-    show(h("div", { class: "bar" }, h("span", { class: "title", text: "Erklärfragen bewerten" })),
-      h("main", {}, h("p", { text: "Vergleiche deine Antworten mit der Musterlösung. Sei ehrlich zu dir, nur so siehst du, was du noch üben musst." }),
+    show(h("div", { class: "bar" }, h("span", { class: "title", text: "Erklärfragen bewerten" }), miniDog(0, false)),
+      h("main", {}, coach(0, "Vergleiche deine Antworten mit der Musterlösung. Sei ehrlich zu dir, nur so siehst du, was du noch üben musst."),
         open.map((it) => { const q = byId[it.qid];
           return h("div", { class: "card", id: "rate-" + q.id }, qHead(q, "Aufgabe " + q.slot), h("p", { text: q.prompt }), review(q, it.answer),
             rating(it.answer, (v) => { it.answer.rating = v; store.set("running", test); const y = window.scrollY; paint(); window.scrollTo(0, y); })); })),
@@ -945,24 +1046,27 @@ function finish(test) {
     record(q.id, res.earned >= res.max);
     return { qid: it.qid, answer: it.answer, earned: res.earned };
   });
+  const fresh = addCorrect(items.filter((it) => it.earned >= byId[it.qid].points).length);
   const counted = Math.min(regular + bonus, max), g = Core.gradeFor(counted, max);
   setMood([4, 3, 1, -1, -3][g[0] - 1]);
   const attempt = { date: Date.now(), seconds: Math.floor((Date.now() - test.startedAt) / 1000), regular, bonus, max, counted, grade: g[1], items };
   store.set("attempts", store.get("attempts", []).concat(attempt).slice(-20));
   store.remove("running");
-  resultView(attempt, false);
+  resultView(attempt, false, fresh);
 }
-function resultView(at, fromHistory) {
+function resultView(at, fromHistory, fresh) {
   const g = Core.gradeFor(at.counted, at.max), percent = Math.round(at.counted / at.max * 100);
   const wrong = at.items.filter((it) => byId[it.qid] && it.earned < byId[it.qid].points).length;
-  show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Ergebnis" })),
+  show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Ergebnis" }), miniDog(mood, true)),
     h("main", {},
       h("div", { class: "grade" }, h("div", { class: "word", text: g[1] }),
         h("div", { class: "num", text: `${fmt(at.counted)} von ${fmt(at.max)} Punkten · ${percent} %` }),
         h("p", { class: "muted small", text: `${at.bonus > 0 ? "Davon " + fmt(at.bonus) + " Bonuspunkte · " : ""}${Math.floor(at.seconds / 60)} Minuten gebraucht` })),
-      coach([4, 3, 1, -1, -3][g[0] - 1], ["Sehr gut! Dafür gibt es einen Salto mit Partyhut.", "Gut gemacht! Ich setz die Sonnenbrille auf.",
+      coach([4, 3, 1, -1, -3][g[0] - 1], ["Sehr gut! Ich kann gar nicht mehr stillsitzen.", "Gut gemacht! Ich bin stolz auf dich.",
         "Solide. Schau dir die Fehler an, dann geht noch mehr.", "Geschafft, aber knapp. Die Fehler üben wir gemeinsam.",
         "Schnüff. Das war noch nichts. Wir üben die Themen einzeln, dann klappt es."][g[0] - 1]),
+      fresh && fresh.length ? h("div", { class: "unlock" }, h("b", { text: "Neu für Newton: " + fresh.map((i) => i.name).join(", ") }),
+        h("button", { class: "btn primary", type: "button", text: "Zum Kleiderschrank", onclick: closetView })) : null,
       h("div", { class: "card" }, h("h3", { text: "Notenschlüssel" }),
         h("table", { class: "key" }, GRADES.map((row) => h("tr", { class: row[0] === g[0] ? "me" : "" }, h("td", { text: row[1] }),
           h("td", { text: row[2] ? `ab ${fmt(Core.minPoints(row[2], at.max))} Punkten` : `unter ${fmt(Core.minPoints(50, at.max))} Punkten` }))))),

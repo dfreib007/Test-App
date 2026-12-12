@@ -441,7 +441,7 @@ const Core = {
 /* ---------- Zustand ---------- */
 let catalog = null, byId = {};
 let progress = store.get("progress", {});
-let settings = Object.assign({ calculator: true, minutes: 60 }, store.get("settings", {}));
+let settings = Object.assign({ calculator: true, minutes: 60, instant: true }, store.get("settings", {}));
 const app = document.getElementById("app");
 let tick = null;
 
@@ -591,6 +591,14 @@ const ITEMS = [
 const HAPPY_TRICKS = ["dance", "salto", "wave", "bark", "roll", "spin"];
 const TRICK_SAYS = { dance: "Tanz, tanz, tanz!", salto: "Hepp! Und noch einer!", wave: "Gib mir fünf!", bark: "WUFF! WUFF! WUFF!", roll: "Ich roooolle!",
   spin: "Gleich hab ich ihn, meinen Schwanz!", fart: "Ups. Das war der Sessel.", sleep: "Zzz … nur noch fünf Minuten …", face: "Bäääh!" };
+const PARTY_TRICKS = ["dance", "salto", "wave", "bark", "roll", "spin", "face", "fart"];
+let partyDeck = [], lastParty = "";
+/* Zieht reihum ein Kunststück. Erst wenn alle dran waren, wird neu gemischt, und nie zweimal dasselbe hintereinander. */
+function nextParty() {
+  if (!partyDeck.length) { partyDeck = shuffle(PARTY_TRICKS); if (partyDeck[partyDeck.length - 1] === lastParty) partyDeck.reverse(); }
+  lastParty = partyDeck.pop();
+  return lastParty;
+}
 const randomTrick = (pool) => { const list = ITEMS.filter((i) => i.trick && has(i.id) && (!pool || pool.includes(i.id))); return list.length ? list[Math.floor(Math.random() * list.length)].id : ""; };
 let newton = Object.assign({ correct: 0, wearing: [] }, store.get("newton", {}));
 const saveNewton = () => store.set("newton", newton);
@@ -616,7 +624,7 @@ function dog(m, size, opts) {
   opts = opts || {};
   m = Math.max(-3, Math.min(4, Math.round(m)));
   const wear = new Set(opts.wearing || newton.wearing.filter(has));
-  const trick = opts.trick || (m >= 3 ? randomTrick(m === 4 ? HAPPY_TRICKS : HAPPY_TRICKS.filter((x) => x !== "salto")) : "");
+  const trick = opts.trick != null ? opts.trick : (m >= 3 ? randomTrick(m === 4 ? HAPPY_TRICKS : HAPPY_TRICKS.filter((x) => x !== "salto")) : "");
   const happy = HAPPY_TRICKS.includes(trick);
   const L = "var(--dog-line)", o = { stroke: L, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" };
   const lift = m >= 2 ? 28 : m === 1 ? 14 : m * 5, drop = m < 0 ? -m * 3 : 0;
@@ -719,13 +727,33 @@ function coach(m, text, kind, ...extra) {
   return h("div", { class: "coach" }, dog(m), h("div", { class: "bubble " + (kind || "") }, extra, h("span", { text })));
 }
 
+/* Rückmeldung nach einer Aufgabe: Punkte, Newton mit Kunststück oder hängenden Ohren, Lösung.
+   `replay` zeigt eine schon geprüfte Aufgabe noch einmal, ohne Laune und Belohnung erneut zu ändern. */
+function feedback(q, answer, replay) {
+  const res = Core.grade(q, answer), full = res.earned >= res.max;
+  let fresh = [], trick0 = "";
+  if (!replay) {
+    if (full) setMood(Math.max(mood, 0) + 1); else if (res.earned > 0) setMood(mood - Math.sign(mood)); else setMood(Math.min(mood, 0) - 1);
+    if (full) { fresh = addCorrect(1); trick0 = nextParty(); }
+  }
+  const line = trick0 ? TRICK_SAYS[trick0] : replay ? (full ? "Die hast du richtig gelöst." : "Schau dir die Lösung in Ruhe an.") : say(res.earned === 0 ? mood : 0);
+  const slot = h("div", {});
+  const paint = (trick) => slot.replaceChildren(h("div", { class: "coach" },
+    replay ? dog(full ? 1 : res.earned > 0 ? 0 : -1, 108, { trick: "" }) : dog(trick ? Math.max(mood, 2) : mood, 108, { trick: trick || "" }),
+    h("div", { class: "bubble " + (full ? "good" : "bad") }, h("span", { class: "mark", text: `${fmt(res.earned)} / ${fmt(res.max)}` }),
+      h("b", { text: full ? "Richtig" : res.earned > 0 ? "Teilweise richtig" : "Noch nicht richtig" }),
+      h("span", { text: trick && trick !== trick0 ? TRICK_SAYS[trick] : line }), full && !replay && nextItem() && !fresh.length ? h("span", { class: "small muted", text: goalText() }) : null)));
+  paint(trick0);
+  return { full, nodes: [slot, unlockNote(fresh, (tr) => paint(tr || trick0)) || "", review(q, answer)] };
+}
+
 /* Kleiderschrank */
 function closetView() {
   const paint = (trick) => {
     const done = unlockedCount(), next = nextItem();
     show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Newtons Kleiderschrank" })),
       h("main", {},
-        h("div", { class: "stage" }, dog(trick ? Math.max(mood, 2) : mood, 190, trick ? { trick } : null)),
+        h("div", { class: "stage" }, dog(trick ? Math.max(mood, 2) : mood, 190, { trick: trick || "" })),
         trick ? h("p", { style: "text-align:center", class: "mark", text: TRICK_SAYS[trick] }) : null,
         h("div", { class: "card" }, h("b", { text: goalText() }),
           h("span", { class: "meter" }, h("i", { style: `width:${next ? Math.round((newton.correct % PER_ITEM) / PER_ITEM * 100) : 100}%` })),
@@ -969,7 +997,7 @@ function home() {
         const tr = randomTrick();
         paintCoach(tr || "hop", tr ? TRICK_SAYS[tr] : "Wuff! Noch kann ich keinen Trick. Hol mir richtige Antworten.");
         clearTimeout(calm); calm = setTimeout(() => { if (homeCoach.isConnected) paintCoach(); }, 4200); } },
-      trick === "hop" ? dog(2) : dog(trick ? Math.max(mood, 2) : mood, 108, trick ? { trick } : null)),
+      trick === "hop" ? dog(2, 108, { trick: "" }) : dog(trick ? Math.max(mood, 2) : mood, 108, trick ? { trick } : null)),
     h("div", { class: "bubble" }, h("span", { text: text || greeting }))));
   paintCoach();
   const main = h("main", {},
@@ -980,7 +1008,7 @@ function home() {
       h("button", { class: "btn", type: "button", text: "Öffnen", onclick: closetView }))),
     h("div", { class: "card" },
       h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${fmt(catalog.totalPoints)} Punkte · ${slotsOf().length} Aufgaben` })),
-      h("p", { class: "muted small", text: "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),
+      h("p", { class: "muted small", text: settings.instant ? "Nach jeder Aufgabe siehst du gleich, ob sie stimmt. Danach kannst du sie nicht mehr ändern." : "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),
       running ? h("button", { class: "btn primary block", type: "button", text: "Test fortsetzen", onclick: () => testView(running) }) : null,
       h("button", { class: "btn block" + (running ? "" : " primary"), type: "button", text: running ? "Neuen Test starten" : "Probetest starten",
         onclick: () => running ? ask("Neuen Test starten?", "Dein angefangener Test geht dabei verloren.", [{ label: "Neuen Test starten", kind: "primary", run: startTest }, { label: "Zurück" }]) : startTest() })),
@@ -1010,6 +1038,8 @@ function settingsView() {
       coach(mood, "Hier stellst du ein, wie wir üben."),
       h("div", { class: "card" }, h("div", { class: "switch" }, h("div", {}, h("b", { text: "Rechner" }), h("p", { class: "muted small", text: "Beim echten Test ist ein Taschenrechner erlaubt." })),
         h("button", { class: "chip" + (settings.calculator ? " on" : ""), type: "button", "aria-pressed": String(settings.calculator), text: settings.calculator ? "An" : "Aus", onclick: () => { settings.calculator = !settings.calculator; save(); paint(); } }))),
+      h("div", { class: "card" }, h("b", { text: "Rückmeldung im Probetest" }), h("p", { class: "muted small", text: "Beim echten Test gibt es die Lösungen erst nach der Abgabe." }),
+        h("div", { class: "chips" }, [[true, "Nach jeder Aufgabe"], [false, "Erst nach der Abgabe"]].map(([v, label]) => h("button", { class: "chip" + (settings.instant === v ? " on" : ""), type: "button", "aria-pressed": String(settings.instant === v), text: label, onclick: () => { settings.instant = v; save(); paint(); } })))),
       h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }),
         h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; save(); paint(); } })))),
       h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt, deine Probetests und Newtons Sachen werden gelöscht.", [
@@ -1042,18 +1072,9 @@ function practice(title, pool, errorsOnly) {
       } else done();
     };
     const done = () => {
-      const res = Core.grade(q, inst.answer), full = res.earned >= res.max;
-      record(q.id, full);
-      // Newton: richtig macht ihn übermütiger, falsch trauriger, halb richtig beruhigt ihn.
-      if (full) setMood(Math.max(mood, 0) + 1); else if (res.earned > 0) setMood(mood - Math.sign(mood)); else setMood(Math.min(mood, 0) - 1);
-      const fresh = full ? addCorrect(1) : [], line = say(full || res.earned === 0 ? mood : 0);
-      const slot = h("div", {});
-      const paintCoach = (trick) => slot.replaceChildren(h("div", { class: "coach" }, dog(trick ? Math.max(mood, 2) : mood, 108, trick ? { trick } : null),
-        h("div", { class: "bubble " + (full ? "good" : "bad") }, h("span", { class: "mark", text: `${fmt(res.earned)} / ${fmt(res.max)}` }),
-          h("b", { text: full ? "Richtig" : res.earned > 0 ? "Teilweise richtig" : "Noch nicht richtig" }),
-          h("span", { text: line }), full && nextItem() && !fresh.length ? h("span", { class: "small muted", text: goalText() }) : null)));
-      paintCoach();
-      body.replaceChildren(qHead(q, "Übung " + count), h("p", { class: "prompt", text: q.prompt }), slot, unlockNote(fresh, paintCoach) || "", review(q, inst.answer));
+      const fb = feedback(q, inst.answer);
+      record(q.id, fb.full);
+      body.replaceChildren(qHead(q, "Übung " + count), h("p", { class: "prompt", text: q.prompt }), ...fb.nodes);
       foot.replaceChildren(h("button", { class: "btn primary", type: "button", text: "Nächste Aufgabe", onclick: next }));
       window.scrollTo(0, 0);
     };
@@ -1065,7 +1086,7 @@ function practice(title, pool, errorsOnly) {
 
 /* Probetest */
 function startTest() {
-  const test = { startedAt: Date.now(), minutes: settings.minutes, idx: 0, timeUp: false,
+  const test = { startedAt: Date.now(), minutes: settings.minutes, instant: settings.instant, idx: 0, timeUp: false,
     items: slotsOf().map((slot) => makeInstance(pick(catalog.questions.filter((q) => q.slot === slot)))) };
   store.set("running", test);
   testView(test);
@@ -1089,26 +1110,51 @@ function testView(test) {
   };
   const overview = () => {
     const wrap = sheet(h("div", {}, h("div", { class: "row" }, h("h2", { class: "grow", text: "Übersicht" }), h("button", { class: "btn quiet", type: "button", text: "Schließen", onclick: () => wrap.remove() })),
-      h("p", { class: "muted small", text: "Dunkel = schon beantwortet." }),
-      h("div", { class: "gridnav" }, test.items.map((it, i) => h("button", { class: (Core.answered(byId[it.qid], it.answer) ? "done" : "") + (i === test.idx ? " here" : ""), type: "button", text: byId[it.qid].slot,
+      h("p", { class: "muted small", text: test.instant ? "Dunkel = beantwortet. Mit Haken = schon geprüft." : "Dunkel = schon beantwortet." }),
+      h("div", { class: "gridnav" }, test.items.map((it, i) => h("button", { class: (Core.answered(byId[it.qid], it.answer) ? "done" : "") + (i === test.idx ? " here" : ""), type: "button", text: byId[it.qid].slot + (it.checked ? " ✓" : ""),
         onclick: () => { wrap.remove(); go(i); } }))),
       h("button", { class: "btn primary block", type: "button", text: "Test abgeben", onclick: () => { wrap.remove(); hand(); } }),
       h("button", { class: "btn danger block", type: "button", text: "Test abbrechen", onclick: () => { wrap.remove(); ask("Test abbrechen?", "Deine Antworten gehen verloren.", [
         { label: "Ja, abbrechen", kind: "danger", run: () => { store.remove("running"); home(); } }, { label: "Weiterarbeiten" }]); } })));
   };
   const ov = h("button", { class: "btn", type: "button", "aria-label": "Übersicht öffnen", onclick: () => overview() });
+  const barDog = h("span", { style: "display:flex" });
   const go = (i) => {
     test.idx = i; save();
     ov.textContent = `${i + 1}/${test.items.length} ▾`;
+    barDog.replaceChildren(miniDog(test.instant ? mood : 0, false));
     const it = test.items[i], q = byId[it.qid], lastOne = i === test.items.length - 1;
-    body.replaceChildren(qHead(q, "Aufgabe " + q.slot), h("p", { class: "prompt", text: q.prompt }), figure(q, false) || "", widget(q, it, save));
-    foot.replaceChildren(
-      h("button", { class: "btn", type: "button", text: "← Zurück", disabled: i === 0, onclick: () => go(i - 1) }),
-      lastOne ? h("button", { class: "btn primary", type: "button", text: "Abgeben", onclick: hand })
-              : h("button", { class: "btn primary", type: "button", text: "Weiter →", onclick: () => go(i + 1) }));
+    const head = [qHead(q, "Aufgabe " + q.slot), h("p", { class: "prompt", text: q.prompt })];
+    const back = (label) => h("button", { class: "btn", type: "button", text: label, "aria-label": "Zurück", disabled: i === 0, onclick: () => go(i - 1) });
+    const onward = () => lastOne ? h("button", { class: "btn primary", type: "button", text: "Abgeben", onclick: hand })
+                                 : h("button", { class: "btn primary", type: "button", text: "Weiter →", onclick: () => go(i + 1) });
+    // Geprüfte Aufgabe: Rückmeldung zeigen, nichts mehr änderbar.
+    const solved = (replay) => {
+      body.replaceChildren(...head, ...feedback(q, it.answer, replay).nodes);
+      barDog.replaceChildren(miniDog(mood, false));
+      foot.replaceChildren(back("← Zurück"), onward());
+      window.scrollTo(0, 0);
+    };
+    if (it.checked) return solved(true);
+    if (!test.instant) {
+      body.replaceChildren(...head, figure(q, false) || "", widget(q, it, save));
+      foot.replaceChildren(back("← Zurück"), onward());
+      window.scrollTo(0, 0);
+      return;
+    }
+    const checkBtn = h("button", { class: "btn primary", type: "button", text: "Prüfen", style: "flex:2", disabled: !Core.answered(q, it.answer), onclick: () => {
+      const lock = () => { it.checked = true; save(); solved(false); };
+      if (Core.type(q) !== "free_text") return lock();
+      body.replaceChildren(...head, review(q, it.answer),
+        h("div", { class: "verdict" }, h("b", { text: "Vergleiche ehrlich: Wie viele Punkte gibst du dir?" }), rating(it.answer, (v) => { it.answer.rating = v; lock(); })));
+      foot.replaceChildren();
+      window.scrollTo(0, 0);
+    } });
+    body.replaceChildren(...head, figure(q, false) || "", widget(q, it, () => { save(); checkBtn.disabled = !Core.answered(q, it.answer); }));
+    foot.replaceChildren(back("←"), lastOne ? h("button", { class: "btn", type: "button", text: "Abgeben", onclick: hand }) : h("button", { class: "btn", type: "button", text: "Später", onclick: () => go(i + 1) }), checkBtn);
     window.scrollTo(0, 0);
   };
-  show(h("div", { class: "bar" }, ov, timer, miniDog(0, false), calcButton()), body, foot);
+  show(h("div", { class: "bar" }, ov, timer, barDog, calcButton()), body, foot);
   go(Math.min(test.idx, test.items.length - 1));
   clock(); tick = setInterval(clock, 1000);
 }
@@ -1117,7 +1163,7 @@ function testView(test) {
 function selfRate(test) {
   const todo = test.items.filter((it) => Core.type(byId[it.qid]) === "free_text");
   for (const it of todo) { if (!it.answer || !(it.answer.text || "").trim()) it.answer = { text: "", rating: 0 }; }
-  const open = todo.filter((it) => it.answer.text.trim());
+  const open = todo.filter((it) => it.answer.text.trim() && it.answer.rating == null);
   if (!open.length) return finish(test);
   const paint = () => {
     const missing = open.filter((it) => it.answer.rating == null).length;
@@ -1138,7 +1184,7 @@ function finish(test) {
     record(q.id, res.earned >= res.max);
     return { qid: it.qid, answer: it.answer, earned: res.earned };
   });
-  const fresh = addCorrect(items.filter((it) => it.earned >= byId[it.qid].points).length);
+  const fresh = addCorrect(test.items.filter((it, i) => !it.checked && items[i].earned >= byId[it.qid].points).length);
   const counted = Math.min(regular + bonus, max), g = Core.gradeFor(counted, max);
   setMood([4, 3, 1, -1, -3][g[0] - 1]);
   const attempt = { date: Date.now(), seconds: Math.floor((Date.now() - test.startedAt) / 1000), regular, bonus, max, counted, grade: g[1], items };

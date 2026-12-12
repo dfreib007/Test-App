@@ -701,6 +701,16 @@ function dog(m, size, opts) {
   if (wear.has("bowtie")) all.append(s("path", { d: `M60 ${82 + drop} L47 ${75 + drop} L47 ${89 + drop} Z M60 ${82 + drop} L73 ${75 + drop} L73 ${89 + drop} Z`, fill: "#e5484d", ...o }), s("circle", { cx: 60, cy: 82 + drop, r: 3.4, fill: "#b92f35", ...o, "stroke-width": 2 }));
   if (wear.has("medal")) all.append(s("path", { d: "M51 82 L60 99 L69 82", fill: "none", stroke: "#3f7bd9", "stroke-width": 4, "stroke-linejoin": "round" }), s("circle", { cx: 60, cy: 102, r: 6.5, fill: "#ffcf33", ...o, "stroke-width": 2 }), s("text", { x: 60, y: 105.5, "text-anchor": "middle", "font-size": 9, "font-weight": 800, fill: L }, "1"));
   if (trick === "wave") all.append(s("g", { class: "paw" }, s("path", { d: "M78 96 Q88 90 93 74", fill: "none", stroke: L, "stroke-width": 13, "stroke-linecap": "round" }), s("path", { d: "M78 96 Q88 90 93 74", fill: "none", stroke: "var(--fur)", "stroke-width": 8.5, "stroke-linecap": "round" }), s("circle", { cx: 93, cy: 73, r: 5, fill: "var(--fur-light)", ...o, "stroke-width": 2 })));
+  // Handball: Newton hat ihn immer unter dem Arm.
+  all.append(s("g", { class: "hball" },
+    s("path", { d: "M46 91 Q38 92 31 97", fill: "none", stroke: L, "stroke-width": 13, "stroke-linecap": "round" }),
+    s("path", { d: "M46 91 Q38 92 31 97", fill: "none", stroke: "var(--fur)", "stroke-width": 8.5, "stroke-linecap": "round" }),
+    s("circle", { cx: 25, cy: 101, r: 14, fill: "#fff", ...o }),
+    s("path", { d: "M14 93 Q25 99 36 93 A14 14 0 0 0 14 93 Z", fill: "#3f7bd9", ...o, "stroke-width": 1.5 }),
+    s("path", { d: "M19 113.6 Q25 104 31 113.6 A14 14 0 0 1 19 113.6 Z", fill: "#e5484d", ...o, "stroke-width": 1.5 }),
+    s("path", { d: "M11.5 104 Q18 101 19 113.6 M38.5 104 Q32 101 31 113.6 M25 96 V104", fill: "none", ...o, "stroke-width": 1.5 }),
+    s("circle", { cx: 25, cy: 101, r: 14, fill: "none", ...o }),
+    s("ellipse", { cx: 33, cy: 96.5, rx: 6, ry: 5, fill: "var(--fur-light)", ...o, "stroke-width": 2 })));
   all.append(head);
   const svg = s("svg", { viewBox: "-6 -14 132 148", class: "dog " + (m < 0 ? "n" + -m : "m" + m) + (trick ? " " + trick : "") + (happy ? " happy" : ""), width: size || 108, height: Math.round((size || 108) * 148 / 132), role: "img", "aria-label": trick ? "Newton zeigt einen Trick" : MOOD_LABEL[m] }, all);
   if (trick === "bark") svg.append(s("text", { class: "barktxt", x: 104, y: 14, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "var(--red)", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round", transform: "rotate(12 104 14)" }, "WUFF!"));

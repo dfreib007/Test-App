@@ -11,7 +11,12 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const clip = (v: unknown, n: number) => String(v ?? "").slice(0, n);
 
-const SYSTEM = `Du korrigierst Antworten von Kindern (12 Jahre, 2. Klasse Gymnasium, Physik).
+// Fach und Schulstufe kommen aus der App. Nur kurze, harmlose Angaben landen in der Anweisung.
+const label = (v: unknown, fallback: string) => {
+  const s = String(v ?? "").trim();
+  return /^[\p{L}\p{N} .,\-]{1,40}$/u.test(s) ? s : fallback;
+};
+const system = (subject: string, level: string) => `Du korrigierst Antworten von Kindern (${level}, ${subject}).
 Du bekommst die Frage, die Musterlösung und die Antwort des Kindes.
 Vergib genau 0, 0.5 oder 1 Punkt:
 - 1: Die Antwort trifft den Kern der Musterlösung. Eigene Worte, Tippfehler und einfache Sprache sind in Ordnung.
@@ -47,7 +52,7 @@ Deno.serve(async (req) => {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
+      systemInstruction: { parts: [{ text: system(label(body.subject, "Physik"), label(body.level, "12 Jahre, 2. Klasse Gymnasium")) }] },
       contents: [{ role: "user", parts: [{ text: `Frage:\n${question}\n\nMusterlösung:\n${sample}\n\nAntwort des Kindes:\n${answer}` }] }],
       generationConfig: {
         temperature: 0,

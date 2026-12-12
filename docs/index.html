@@ -320,19 +320,34 @@ function shuffle(list) {
 }
 
 /* ---------- Speicher (nur auf diesem Gerät) ---------- */
+/* Lernstand, Probetests und der laufende Test gehören zu einem Test (SCOPED), alles andere gilt für die ganze App.
+   Der erste Test behält die alten Schlüssel ohne Zusatz, damit kein Lernstand verloren geht. */
 const mem = {};
+const LEGACY_TEST = "physik-test-1", SCOPED = ["progress", "attempts", "running"], LS = "physik.v1.";
+let activeTest = LEGACY_TEST;
+const scopedKey = (key, test) => (SCOPED.includes(key) && (test || activeTest) !== LEGACY_TEST ? "t." + (test || activeTest) + "." : "") + key;
 const store = {
-  get(key, fallback) {
-    try { const raw = localStorage.getItem("physik.v1." + key); if (raw != null) return JSON.parse(raw); } catch (e) {}
-    return key in mem ? mem[key] : fallback;
+  get(key, fallback, test) {
+    const k = scopedKey(key, test);
+    try { const raw = localStorage.getItem(LS + k); if (raw != null) return JSON.parse(raw); } catch (e) {}
+    return k in mem ? mem[k] : fallback;
   },
-  set(key, value) {
-    mem[key] = value;
-    try { localStorage.setItem("physik.v1." + key, JSON.stringify(value)); } catch (e) {}
+  set(key, value, test) {
+    const k = scopedKey(key, test);
+    mem[k] = value;
+    try { localStorage.setItem(LS + k, JSON.stringify(value)); } catch (e) {}
     if (store.onChange) store.onChange(key);
   },
-  remove(key) { delete mem[key]; try { localStorage.removeItem("physik.v1." + key); } catch (e) {} }
+  remove(key, test) { const k = scopedKey(key, test); delete mem[k]; try { localStorage.removeItem(LS + k); } catch (e) {} }
 };
+activeTest = String(store.get("test", LEGACY_TEST));
+/* Alle weiteren Tests, zu denen auf diesem Gerät etwas gespeichert ist. */
+function storedTests() {
+  const keys = Object.keys(mem);
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(LS)) keys.push(k.slice(LS.length)); } } catch (e) {}
+  const ids = keys.map((k) => (k.match(/^t\.(.+)\.(?:progress|attempts|running)$/) || [])[1]).filter(Boolean);
+  return [...new Set(ids)];
+}
 
 /* ---------- Auswertung (gleiche Regeln wie PhysikCore) ---------- */
 const GRADES = [[1, "Sehr gut", 90], [2, "Gut", 80], [3, "Befriedigend", 65], [4, "Genügend", 50], [5, "Nicht genügend", 0]];
@@ -454,7 +469,7 @@ const Core = {
 };
 
 /* ---------- Zustand ---------- */
-let catalog = null, byId = {};
+let catalog = null, byId = {}, tests = [];
 let progress = store.get("progress", {});
 let settings = Object.assign({ calculator: true, minutes: 60, instant: true }, store.get("settings", {}));
 const app = document.getElementById("app");
@@ -739,7 +754,7 @@ function unlockNote(items, refresh) {
 }
 const SAYS = {
   "4": ["Jaaa! Ich dreh völlig durch!", "Party! Du bist nicht zu stoppen.", "Wuff, wuff, wuff! Noch eine!"],
-  "3": ["Du bist richtig cool drauf.", "Drei am Stück! Ich kann nicht stillsitzen.", "So macht Physik Spaß."],
+  "3": ["Du bist richtig cool drauf.", "Drei am Stück! Ich kann nicht stillsitzen.", "So macht {fach} Spaß."],
   "2": ["Schon wieder richtig! Ich hüpfe vor Freude.", "Wuff! Das läuft ja.", "Mein Schwanz wedelt wie verrückt."],
   "1": ["Wuff! Richtig.", "Sehr schön. Weiter so.", "Genau so geht das."],
   "0": ["Fast! Ein Teil hat schon gepasst.", "Knapp daneben. Schau dir die Lösung an."],
@@ -747,7 +762,7 @@ const SAYS = {
   "-2": ["Meine Ohren hängen. Lies die Erklärung, dann klappt es.", "Oje. Gemeinsam kriegen wir das hin."],
   "-3": ["Schnüff. Mach langsam und lies genau, ich bleib bei dir.", "Ich brauch ein Leckerli. Und du eine richtige Antwort."]
 };
-const say = (m) => { const list = SAYS[String(m)] || SAYS["0"]; return list[Math.floor(Math.random() * list.length)]; };
+const say = (m) => { const list = SAYS[String(m)] || SAYS["0"]; return list[Math.floor(Math.random() * list.length)].replace("{fach}", catalog.subject || "Lernen"); };
 function coach(m, text, kind, ...extra) {
   return h("div", { class: "coach" }, dog(m), h("div", { class: "bubble " + (kind || "") }, extra, h("span", { text })));
 }
@@ -979,7 +994,7 @@ function grade(q, a) {
   const text = a.text, ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
   const job = fetch(cloudCfg.url.replace(/\/$/, "") + "/functions/v1/grade", { method: "POST", signal: ctl.signal,
       headers: { "Content-Type": "application/json", apikey: cloudCfg.key, Authorization: "Bearer " + cloudCfg.key },
-      body: JSON.stringify({ code: family.code, child: family.childId, question: q.prompt, sample: q.sampleAnswer, answer: text }) })
+      body: JSON.stringify({ code: family.code, child: family.childId, question: q.prompt, sample: q.sampleAnswer, answer: text, subject: catalog.subject, level: catalog.level }) })
     .then((r) => r.json()).catch(() => ({ error: "offline" }))
     .then((r) => { clearTimeout(timer); grading.delete(a);
       if (!r || r.error || ![0, 0.5, 1].includes(r.points)) return false;
@@ -1038,7 +1053,8 @@ function calculator() {
       h("button", { class: "btn quiet", type: "button", text: "Schließen", onclick: () => wrap.remove() })),
     out, h("div", { class: "keys" }, keys.map((k) => h("button", { class: "btn" + (/[÷×−+=]/.test(k) ? " op" : ""), type: "button", text: k, onclick: () => press(k) })))));
 }
-const calcButton = () => settings.calculator ? h("button", { class: "btn", type: "button", text: "Rechner", onclick: calculator }) : null;
+const calcOn = () => settings.calculator && catalog.calculator !== false;
+const calcButton = () => calcOn() ? h("button", { class: "btn", type: "button", text: "Rechner", onclick: calculator }) : null;
 
 /* ---------- Klasse: Anmeldung mit Namen, Lernstand und Ergebnisse in der Datenbank ----------
    Nur aktiv, wenn cloud.json eine Supabase-Adresse enthält. Ohne sie bleibt alles auf dem Gerät. */
@@ -1070,7 +1086,10 @@ store.onChange = (key) => {
 };
 async function pushState() {
   if (!cloudOn() || !family) return false;
-  const state = { rev: store.get("rev", 0) || 0, progress, newton, attempts: store.get("attempts", []) };
+  // Der erste Test liegt wie bisher oben im Stand, weitere Tests unter `tests`.
+  const state = { rev: store.get("rev", 0) || 0, progress: store.get("progress", {}, LEGACY_TEST), newton, attempts: store.get("attempts", [], LEGACY_TEST) };
+  const more = storedTests();
+  if (more.length) state.tests = Object.fromEntries(more.map((id) => [id, { progress: store.get("progress", {}, id), attempts: store.get("attempts", [], id) }]));
   const r = await rpc("save_state", { p_code: family.code, p_child: family.childId, p_state: state });
   if (!r.error) { mem.dirty = false; try { localStorage.setItem("physik.v1.dirty", "false"); } catch (e) {} }
   return !r.error;
@@ -1084,9 +1103,11 @@ async function pullState(force) {
   const remote = r.state || {};
   if (force || (remote.rev || 0) > (store.get("rev", 0) || 0)) {
     applying = true;
-    progress = remote.progress || {}; store.set("progress", progress);
+    storedTests().forEach((id) => ["progress", "attempts"].forEach((k) => store.remove(k, id)));
+    store.set("progress", remote.progress || {}, LEGACY_TEST); store.set("attempts", remote.attempts || [], LEGACY_TEST);
+    Object.entries(remote.tests || {}).forEach(([id, s]) => { store.set("progress", (s && s.progress) || {}, id); store.set("attempts", (s && s.attempts) || [], id); });
+    progress = store.get("progress", {});
     newton = Object.assign({ correct: 0, wearing: [] }, remote.newton || {}); store.set("newton", newton);
-    store.set("attempts", remote.attempts || []);
     applying = false;
     mem.rev = remote.rev || 0; try { localStorage.setItem("physik.v1.rev", String(mem.rev)); } catch (e) {}
   } else if (store.get("dirty", false)) await pushState();
@@ -1106,13 +1127,14 @@ function queueAttempt(at) {
   if (!cloudOn() || !family) return;
   const detail = at.items.map((it) => ({ q: it.qid, e: it.earned, m: byId[it.qid].points }));
   store.set("outbox", store.get("outbox", []).concat({ childId: family.childId, attempt: {
-    counted: at.counted, max: at.max, grade: at.grade, right: detail.filter((d) => d.e >= d.m).length, total: detail.length, seconds: at.seconds, detail } }));
+    test: catalog.id, counted: at.counted, max: at.max, grade: at.grade, right: detail.filter((d) => d.e >= d.m).length, total: detail.length, seconds: at.seconds, detail } }));
   flushOutbox();
 }
 function clearLocal() {
   applying = true;
   progress = {}; newton = { correct: 0, wearing: [] }; mood = 0;
-  ["progress", "attempts", "running", "mood", "newton", "rev", "dirty"].forEach(store.remove);
+  [LEGACY_TEST, ...storedTests()].forEach((id) => SCOPED.forEach((k) => store.remove(k, id)));
+  ["mood", "newton", "rev", "dirty"].forEach((k) => store.remove(k));
   applying = false;
 }
 async function chooseChild(code, child, keepLocal) {
@@ -1138,6 +1160,24 @@ function formSheet(title, intro, fields, action, run) {
   inputs[0].focus();
 }
 const classCode = () => String(cloudCfg.class || "");
+/* Auswahl des Tests. Bei nur einem Test bleibt sie weg. */
+function testPicker(then) {
+  if (tests.length < 2) return null;
+  return h("div", { class: "card" }, h("b", { text: "Welcher Test?" }),
+    h("div", { class: "chips" }, tests.map((t) => h("button", { class: "chip" + (t.id === activeTest ? " on" : ""), type: "button", "aria-pressed": String(t.id === activeTest),
+      text: [t.subject, t.title].filter(Boolean).join(": "), onclick: () => { if (t.id !== activeTest) loadTest(t.id).then(then).catch(() => ask("Das hat nicht geklappt", "Dieser Test konnte nicht geladen werden.", [{ label: "OK" }])); } }))));
+}
+/* Lädt einen Test aus der Liste und stellt Lernstand und laufenden Test darauf um. */
+const loadJson = (file) => fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+async function loadTest(id) {
+  const entry = tests.find((t) => t.id === id) || tests[0];
+  const data = await loadJson(entry.file);
+  catalog = Object.assign({}, entry, data, { id: entry.id }); byId = Object.fromEntries(data.questions.map((q) => [q.id, q]));
+  if (activeTest !== entry.id) { activeTest = entry.id; store.set("test", activeTest); }
+  progress = store.get("progress", {});
+  const running = store.get("running", null);
+  if (running && !running.items.every((it) => byId[it.qid])) store.remove("running");
+}
 /* Fußzeile: ohne Logo-Datei bleibt der Schriftzug. */
 function poweredBy() {
   const name = h("b", { text: "Evolit" });
@@ -1157,7 +1197,7 @@ function loginView() {
   const btn = h("button", { class: "btn primary block", type: "submit", text: "OK" });
   const offlineBtn = h("button", { class: "btn quiet block", type: "button", text: "Ohne Anmeldung üben", hidden: true, onclick: home });
   show(h("main", {},
-    h("div", { class: "hero" }, h("p", { class: "muted small", text: catalog.title + " · Physik heute 2" }),
+    h("div", { class: "hero" }, h("p", { class: "muted small", text: [catalog.title, catalog.source].filter(Boolean).join(" · ") }),
       h("h1", {}, "Klasse ", h("span", { class: "hl", text: classCode() }))),
     coach(1, "Hallo! Wie heißt du?"),
     h("form", { class: "card stack", onsubmit: async (e) => {
@@ -1183,13 +1223,14 @@ function adminGate() {
   });
 }
 function adminView(children, pin) {
+  const first = activeTest === LEGACY_TEST;
   const day = (d) => new Date(d).toLocaleDateString("de-AT", { day: "numeric", month: "numeric" });
   const pct = (a, b) => (b ? Math.round(a / b * 100) + " %" : "–");
   const reload = async () => { const r = await rpc("parent_overview", { p_code: classCode(), p_pin: pin }); if (!r.error) adminView(r.children, pin); };
   const kids = children.map((c) => {
-    const prog = c.progress || {}, ids = Object.keys(prog).filter((id) => byId[id]);
+    const prog = (first ? c.progress : ((c.tests || {})[activeTest] || {}).progress) || {}, ids = Object.keys(prog).filter((id) => byId[id]);
     const answers = ids.reduce((s, id) => s + (prog[id].attempts || 0), 0), right = ids.reduce((s, id) => s + (prog[id].correctCount || 0), 0);
-    return Object.assign({}, c, { prog, ids, answers, right, wrong: answers - right, tests: c.attempts || [] });
+    return Object.assign({}, c, { prog, ids, answers, right, wrong: answers - right, tests: (c.attempts || []).filter((a) => (a.test || LEGACY_TEST) === activeTest) });
   }).sort((x, y) => new Date(y.updated_at) - new Date(x.updated_at));
   // Fragen, bei denen in der Klasse am meisten Fehler passieren
   const hard = {};
@@ -1198,6 +1239,7 @@ function adminView(children, pin) {
   const qLine = (id, n) => h("p", { class: "small", text: `${n}× falsch: ${byId[id].prompt}` });
   show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Zurück", onclick: startView }), h("span", { class: "title", text: "Admin · Klasse " + classCode() }), miniDog(0, false)),
     h("main", {},
+      testPicker(() => adminView(children, pin)),
       h("div", { class: "card" }, h("h2", { text: `${kids.length} ${kids.length === 1 ? "Kind" : "Kinder"}` }),
         h("p", { text: `${kids.reduce((s, k) => s + k.answers, 0)} Antworten · ${kids.reduce((s, k) => s + k.wrong, 0)} Fehler · ${((n) => n + (n === 1 ? " Probetest" : " Probetests"))(kids.reduce((s, k) => s + k.tests.length, 0))}` }),
         hardest.length ? [h("h3", { text: "Hier passieren die meisten Fehler" }), ...hardest.map((id) => qLine(id, hard[id]))] : null),
@@ -1267,9 +1309,10 @@ function home() {
     h("div", { class: "bubble" }, h("span", { text: text || greeting }))));
   paintCoach();
   const main = h("main", {},
-    h("div", { class: "hero" }, h("p", { class: "muted small", text: (family ? "Hallo " + family.childName + " · " : "") + catalog.title + " · Physik heute 2" }),
+    h("div", { class: "hero" }, h("p", { class: "muted small", text: (family ? "Hallo " + family.childName + " · " : "") + [catalog.title, catalog.source].filter(Boolean).join(" · ") }),
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
     homeCoach,
+    testPicker(home),
     h("div", { class: "card" }, h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { text: "Newtons Kleiderschrank" }), h("p", { class: "muted small", text: goalText() })),
       h("button", { class: "btn", type: "button", text: "Öffnen", onclick: closetView }))),
     h("div", { class: "card" },
@@ -1304,14 +1347,14 @@ function settingsView() {
     h("main", {},
       coach(mood, "Hier stellst du ein, wie wir üben."),
       familyCard(),
-      h("div", { class: "card" }, h("div", { class: "switch" }, h("div", {}, h("b", { text: "Rechner" }), h("p", { class: "muted small", text: "Beim echten Test ist ein Taschenrechner erlaubt." })),
+      catalog.calculator === false ? null : h("div", { class: "card" }, h("div", { class: "switch" }, h("div", {}, h("b", { text: "Rechner" }), h("p", { class: "muted small", text: "Beim echten Test ist ein Taschenrechner erlaubt." })),
         h("button", { class: "chip" + (settings.calculator ? " on" : ""), type: "button", "aria-pressed": String(settings.calculator), text: settings.calculator ? "An" : "Aus", onclick: () => { settings.calculator = !settings.calculator; save(); paint(); } }))),
       h("div", { class: "card" }, h("b", { text: "Rückmeldung im Probetest" }), h("p", { class: "muted small", text: "Beim echten Test gibt es die Lösungen erst nach der Abgabe." }),
         h("div", { class: "chips" }, [[true, "Nach jeder Aufgabe"], [false, "Erst nach der Abgabe"]].map(([v, label]) => h("button", { class: "chip" + (settings.instant === v ? " on" : ""), type: "button", "aria-pressed": String(settings.instant === v), text: label, onclick: () => { settings.instant = v; save(); paint(); } })))),
       h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }),
         h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; save(); paint(); } })))),
       h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt, deine Probetests und Newtons Sachen werden gelöscht.", [
-        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["attempts", "running", "mood"].forEach(store.remove); store.set("progress", progress); store.set("newton", newton); store.set("attempts", []); home(); } }, { label: "Zurück" }]) })));
+        { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["attempts", "running", "mood"].forEach((k) => store.remove(k)); store.set("progress", progress); store.set("newton", newton); store.set("attempts", []); home(); } }, { label: "Zurück" }]) })));
   paint();
 }
 
@@ -1488,10 +1531,10 @@ function resultView(at, fromHistory, fresh) {
 }
 
 /* ---------- Start ---------- */
-fetch("questions.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
-  catalog = data; byId = Object.fromEntries(data.questions.map((q) => [q.id, q]));
-  const running = store.get("running", null);
-  if (running && !running.items.every((it) => byId[it.qid])) store.remove("running");
+loadJson("tests.json").catch(() => ({ tests: [{ id: LEGACY_TEST, file: "questions.json", subject: "Physik", source: "Physik heute 2" }] })).then((list) => {
+  tests = list.tests;
+  return loadTest(tests.some((t) => t.id === activeTest) ? activeTest : (list.default || tests[0].id));
+}).then(() => {
   // Klasse: Einstellungen laden, dann Anmeldung oder Startseite. Scheitert das, läuft die App ohne Anmeldung.
   return fetch("cloud.json").then((r) => (r.ok ? r.json() : null)).catch(() => null).then(async (cfg) => {
     cloudCfg = cfg;

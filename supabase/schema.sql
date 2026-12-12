@@ -44,6 +44,8 @@ create table if not exists public.attempts (
   detail jsonb not null default '[]'::jsonb
 );
 create index if not exists attempts_child_idx on public.attempts (child_id, taken_at desc);
+-- Zu welchem Test ein Ergebnis gehört. Leer heißt: der erste Test (physik-test-1).
+alter table public.attempts add column if not exists test text;
 
 alter table public.families enable row level security;
 alter table public.children enable row level security;
@@ -146,8 +148,8 @@ declare cid uuid := _child(p_code, p_child);
 begin
   if cid is null then return jsonb_build_object('error', 'unknown_child'); end if;
   if p_attempt is null or octet_length(p_attempt::text) > 60000 then return jsonb_build_object('error', 'bad_attempt'); end if;
-  insert into attempts (child_id, counted, max_points, grade, right_count, total, seconds, detail)
-  values (cid, (p_attempt->>'counted')::numeric, (p_attempt->>'max')::numeric, left(p_attempt->>'grade', 20),
+  insert into attempts (child_id, test, counted, max_points, grade, right_count, total, seconds, detail)
+  values (cid, left(p_attempt->>'test', 60), (p_attempt->>'counted')::numeric, (p_attempt->>'max')::numeric, left(p_attempt->>'grade', 20),
           (p_attempt->>'right')::int, (p_attempt->>'total')::int, (p_attempt->>'seconds')::int, coalesce(p_attempt->'detail', '[]'::jsonb));
   delete from attempts where child_id = cid and id not in (select id from attempts where child_id = cid order by taken_at desc limit 200);
   return jsonb_build_object('ok', true);
@@ -166,9 +168,10 @@ begin
     select jsonb_agg(jsonb_build_object(
       'id', c.id, 'name', c.name, 'updated_at', c.updated_at,
       'progress', coalesce(c.state->'progress', '{}'::jsonb),
+      'tests', coalesce(c.state->'tests', '{}'::jsonb),
       'correct', coalesce((c.state->'newton'->>'correct')::int, 0),
       'attempts', coalesce((select jsonb_agg(jsonb_build_object(
-          'taken_at', a.taken_at, 'counted', a.counted, 'max', a.max_points, 'grade', a.grade,
+          'taken_at', a.taken_at, 'test', a.test, 'counted', a.counted, 'max', a.max_points, 'grade', a.grade,
           'right', a.right_count, 'total', a.total, 'seconds', a.seconds, 'detail', a.detail) order by a.taken_at desc)
         from attempts a where a.child_id = c.id), '[]'::jsonb)) order by c.created_at)
     from children c where c.family_id = fid), '[]'::jsonb));

@@ -66,6 +66,7 @@ p { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
 .powered { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; color: var(--muted); font-size: 13px; }
+.powered a { display: flex; align-items: center; color: inherit; text-decoration: none; }
 .powered img { height: 32px; width: auto; display: block; }
 .hl { background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 3px; }
 :root[data-theme="dark"] .hl { background: none; color: var(--marker); padding: 0; }
@@ -1144,7 +1145,8 @@ function poweredBy() {
   img.onload = () => { img.hidden = false; name.hidden = true; };
   img.onerror = () => img.remove();
   img.src = "evolit-logo.png";
-  return h("p", { class: "powered" }, h("span", { text: "Powered by" }), img, name);
+  return h("p", { class: "powered" }, h("span", { text: "Powered by" }),
+    h("a", { href: "https://www.evolit.com", target: "_blank", rel: "noopener" }, img, name));
 }
 const startView = () => (cloudOn() && !family ? loginView() : home());
 

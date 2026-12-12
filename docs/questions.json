@@ -1,0 +1,2090 @@
+{
+  "id": "physik-test-1",
+  "title": "1. Physik-Test",
+  "durationMinutes": 60,
+  "totalPoints": 72,
+  "bonusPoints": 2,
+  "topics": [
+    {
+      "id": "geschwindigkeit",
+      "title": "Tempo und Geschwindigkeit"
+    },
+    {
+      "id": "auge_lichtquellen",
+      "title": "Auge und Lichtquellen"
+    },
+    {
+      "id": "lichtausbreitung",
+      "title": "Lichtausbreitung"
+    },
+    {
+      "id": "schatten",
+      "title": "Licht und Schatten"
+    },
+    {
+      "id": "mond_jahreszeiten",
+      "title": "Mond, Finsternisse und Jahreszeiten"
+    },
+    {
+      "id": "arbeitsweise",
+      "title": "Arbeitsweise der Physik"
+    }
+  ],
+  "questions": [
+    {
+      "id": "speed-1a-1",
+      "topic": "geschwindigkeit",
+      "slot": "1a",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Ein Radfahrer fährt 36 km in 2 Stunden. Wie schnell fährt er?",
+      "parts": [
+        {
+          "value": 18,
+          "unit": "km/h",
+          "alternatives": [
+            {
+              "value": 5,
+              "unit": "m/s"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "km",
+        "m",
+        "h",
+        "s"
+      ],
+      "explanation": "v = s : t = 36 km : 2 h = 18 km/h"
+    },
+    {
+      "id": "speed-1a-2",
+      "topic": "geschwindigkeit",
+      "slot": "1a",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Ein Auto fährt 460 km in 4 Stunden. Wie schnell fährt es im Durchschnitt?",
+      "parts": [
+        {
+          "value": 115,
+          "unit": "km/h",
+          "alternatives": [
+            {
+              "value": 31.94,
+              "unit": "m/s"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "km",
+        "m",
+        "h",
+        "s"
+      ],
+      "explanation": "v = s : t = 460 km : 4 h = 115 km/h (das sind rund 32 m/s)"
+    },
+    {
+      "id": "speed-1a-3",
+      "topic": "geschwindigkeit",
+      "slot": "1a",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Eine Läuferin läuft 100 m in 20 Sekunden. Wie schnell läuft sie?",
+      "parts": [
+        {
+          "value": 5,
+          "unit": "m/s",
+          "alternatives": [
+            {
+              "value": 18,
+              "unit": "km/h"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "km",
+        "m",
+        "h",
+        "s"
+      ],
+      "explanation": "v = s : t = 100 m : 20 s = 5 m/s"
+    },
+    {
+      "id": "speed-1a-4",
+      "topic": "geschwindigkeit",
+      "slot": "1a",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Ein Zug fährt 270 km in 3 Stunden. Wie schnell fährt er?",
+      "parts": [
+        {
+          "value": 90,
+          "unit": "km/h",
+          "alternatives": [
+            {
+              "value": 25,
+              "unit": "m/s"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "km",
+        "m",
+        "h",
+        "s"
+      ],
+      "explanation": "v = s : t = 270 km : 3 h = 90 km/h"
+    },
+    {
+      "id": "speed-1b-1",
+      "topic": "geschwindigkeit",
+      "slot": "1b",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Ein Nautilus schwimmt mit 2 cm/s. Welche Strecke schafft er in 1 Minute?",
+      "parts": [
+        {
+          "value": 120,
+          "unit": "cm",
+          "alternatives": [
+            {
+              "value": 1.2,
+              "unit": "m"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "cm",
+        "m",
+        "cm/s",
+        "s",
+        "min"
+      ],
+      "explanation": "1 min = 60 s. s = v · t = 2 cm/s · 60 s = 120 cm = 1,2 m"
+    },
+    {
+      "id": "speed-1b-2",
+      "topic": "geschwindigkeit",
+      "slot": "1b",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Du gehst 2 Minuten lang mit 3 m/s. Wie weit kommst du?",
+      "parts": [
+        {
+          "value": 360,
+          "unit": "m",
+          "alternatives": [
+            {
+              "value": 0.36,
+              "unit": "km"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "m",
+        "km",
+        "m/s",
+        "s",
+        "min"
+      ],
+      "explanation": "2 min = 120 s. s = v · t = 3 m/s · 120 s = 360 m"
+    },
+    {
+      "id": "speed-1b-3",
+      "topic": "geschwindigkeit",
+      "slot": "1b",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Eine Schnecke kriecht mit 3 mm/s. Welche Strecke schafft sie in 1 Minute?",
+      "parts": [
+        {
+          "value": 180,
+          "unit": "mm",
+          "alternatives": [
+            {
+              "value": 18,
+              "unit": "cm"
+            },
+            {
+              "value": 0.18,
+              "unit": "m"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "mm",
+        "cm",
+        "m",
+        "mm/s",
+        "s"
+      ],
+      "explanation": "1 min = 60 s. s = v · t = 3 mm/s · 60 s = 180 mm = 18 cm"
+    },
+    {
+      "id": "speed-1b-4",
+      "topic": "geschwindigkeit",
+      "slot": "1b",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Eine Radfahrerin fährt 3 Minuten lang mit 5 m/s. Wie weit kommt sie?",
+      "parts": [
+        {
+          "value": 900,
+          "unit": "m",
+          "alternatives": [
+            {
+              "value": 0.9,
+              "unit": "km"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "m",
+        "km",
+        "m/s",
+        "s",
+        "min"
+      ],
+      "explanation": "3 min = 180 s. s = v · t = 5 m/s · 180 s = 900 m"
+    },
+    {
+      "id": "speed-1c-1",
+      "topic": "geschwindigkeit",
+      "slot": "1c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Ein Zug fährt mit 80 km/h. Wie lange braucht er für 240 km?",
+      "parts": [
+        {
+          "value": 3,
+          "unit": "h",
+          "alternatives": [
+            {
+              "value": 180,
+              "unit": "min"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "h",
+        "min",
+        "s",
+        "km",
+        "km/h"
+      ],
+      "explanation": "t = s : v = 240 km : 80 km/h = 3 h"
+    },
+    {
+      "id": "speed-1c-2",
+      "topic": "geschwindigkeit",
+      "slot": "1c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Ein Auto fährt mit 100 km/h. Wie lange braucht es für 1000 km?",
+      "parts": [
+        {
+          "value": 10,
+          "unit": "h",
+          "alternatives": [
+            {
+              "value": 600,
+              "unit": "min"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "h",
+        "min",
+        "s",
+        "km",
+        "km/h"
+      ],
+      "explanation": "t = s : v = 1000 km : 100 km/h = 10 h"
+    },
+    {
+      "id": "speed-1c-3",
+      "topic": "geschwindigkeit",
+      "slot": "1c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Eine Wanderin geht mit 4 km/h. Wie lange braucht sie für 12 km?",
+      "parts": [
+        {
+          "value": 3,
+          "unit": "h",
+          "alternatives": [
+            {
+              "value": 180,
+              "unit": "min"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "h",
+        "min",
+        "s",
+        "km",
+        "km/h"
+      ],
+      "explanation": "t = s : v = 12 km : 4 km/h = 3 h"
+    },
+    {
+      "id": "speed-1c-4",
+      "topic": "geschwindigkeit",
+      "slot": "1c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Ein Bus fährt mit 60 km/h. Wie lange braucht er für 150 km?",
+      "parts": [
+        {
+          "value": 2.5,
+          "unit": "h",
+          "alternatives": [
+            {
+              "value": 150,
+              "unit": "min"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "h",
+        "min",
+        "s",
+        "km",
+        "km/h"
+      ],
+      "explanation": "t = s : v = 150 km : 60 km/h = 2,5 h"
+    },
+    {
+      "id": "speed-1d-1",
+      "topic": "geschwindigkeit",
+      "slot": "1d",
+      "type": "numeric",
+      "points": 3,
+      "prompt": "Ein Laserblitz wird von der Erde zum Mond geschickt. Dort wird er gespiegelt und kommt nach 2,56 s wieder auf der Erde an. Der Mond ist 384 000 km entfernt. Welche Strecke legt das Licht insgesamt zurück? Wie schnell ist das Licht?",
+      "parts": [
+        {
+          "label": "Gesamtstrecke",
+          "value": 768000,
+          "unit": "km"
+        },
+        {
+          "label": "Lichtgeschwindigkeit",
+          "value": 300000,
+          "unit": "km/s"
+        }
+      ],
+      "units": [
+        "km",
+        "m",
+        "s",
+        "km/s",
+        "km/h"
+      ],
+      "explanation": "Hin und zurück: 2 · 384 000 km = 768 000 km. v = s : t = 768 000 km : 2,56 s = 300 000 km/s"
+    },
+    {
+      "id": "speed-1d-2",
+      "topic": "geschwindigkeit",
+      "slot": "1d",
+      "type": "numeric",
+      "points": 3,
+      "prompt": "Du rufst gegen eine Felswand, die 680 m entfernt ist. Nach 4 s hörst du das Echo. Welche Strecke legt der Schall insgesamt zurück? Wie schnell ist der Schall?",
+      "parts": [
+        {
+          "label": "Gesamtstrecke",
+          "value": 1360,
+          "unit": "m",
+          "alternatives": [
+            {
+              "value": 1.36,
+              "unit": "km"
+            }
+          ]
+        },
+        {
+          "label": "Schallgeschwindigkeit",
+          "value": 340,
+          "unit": "m/s"
+        }
+      ],
+      "units": [
+        "m",
+        "km",
+        "s",
+        "m/s",
+        "km/h"
+      ],
+      "explanation": "Hin und zurück: 2 · 680 m = 1360 m. v = s : t = 1360 m : 4 s = 340 m/s"
+    },
+    {
+      "id": "speed-1d-3",
+      "topic": "geschwindigkeit",
+      "slot": "1d",
+      "type": "numeric",
+      "points": 3,
+      "prompt": "Ein Funksignal wird von der Erde zu einem Satelliten geschickt und kommt nach 0,24 s zurück. Der Satellit ist 36 000 km entfernt. Welche Strecke legt das Signal insgesamt zurück? Wie schnell ist das Signal?",
+      "parts": [
+        {
+          "label": "Gesamtstrecke",
+          "value": 72000,
+          "unit": "km"
+        },
+        {
+          "label": "Geschwindigkeit",
+          "value": 300000,
+          "unit": "km/s"
+        }
+      ],
+      "units": [
+        "km",
+        "m",
+        "s",
+        "km/s",
+        "km/h"
+      ],
+      "explanation": "Hin und zurück: 2 · 36 000 km = 72 000 km. v = s : t = 72 000 km : 0,24 s = 300 000 km/s"
+    },
+    {
+      "id": "speed-1e-1",
+      "topic": "geschwindigkeit",
+      "slot": "1e",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Rechne um: 20 m/s in km/h und 90 km/h in m/s.",
+      "parts": [
+        {
+          "label": "20 m/s =",
+          "value": 72,
+          "unit": "km/h"
+        },
+        {
+          "label": "90 km/h =",
+          "value": 25,
+          "unit": "m/s"
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "m/h",
+        "km/s"
+      ],
+      "explanation": "m/s in km/h: mal 3,6. 20 · 3,6 = 72 km/h. km/h in m/s: durch 3,6. 90 : 3,6 = 25 m/s"
+    },
+    {
+      "id": "speed-1e-2",
+      "topic": "geschwindigkeit",
+      "slot": "1e",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Rechne um: 10 m/s in km/h und 54 km/h in m/s.",
+      "parts": [
+        {
+          "label": "10 m/s =",
+          "value": 36,
+          "unit": "km/h"
+        },
+        {
+          "label": "54 km/h =",
+          "value": 15,
+          "unit": "m/s"
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "m/h",
+        "km/s"
+      ],
+      "explanation": "m/s in km/h: mal 3,6. 10 · 3,6 = 36 km/h. km/h in m/s: durch 3,6. 54 : 3,6 = 15 m/s"
+    },
+    {
+      "id": "speed-1e-3",
+      "topic": "geschwindigkeit",
+      "slot": "1e",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Rechne um: 30 m/s in km/h und 72 km/h in m/s.",
+      "parts": [
+        {
+          "label": "30 m/s =",
+          "value": 108,
+          "unit": "km/h"
+        },
+        {
+          "label": "72 km/h =",
+          "value": 20,
+          "unit": "m/s"
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "m/h",
+        "km/s"
+      ],
+      "explanation": "m/s in km/h: mal 3,6. 30 · 3,6 = 108 km/h. km/h in m/s: durch 3,6. 72 : 3,6 = 20 m/s"
+    },
+    {
+      "id": "speed-1e-4",
+      "topic": "geschwindigkeit",
+      "slot": "1e",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Rechne um: 5 m/s in km/h und 80 km/h in m/s.",
+      "parts": [
+        {
+          "label": "5 m/s =",
+          "value": 18,
+          "unit": "km/h"
+        },
+        {
+          "label": "80 km/h =",
+          "value": 22.2,
+          "unit": "m/s"
+        }
+      ],
+      "units": [
+        "km/h",
+        "m/s",
+        "m/h",
+        "km/s"
+      ],
+      "explanation": "m/s in km/h: mal 3,6. 5 · 3,6 = 18 km/h. km/h in m/s: durch 3,6. 80 : 3,6 = 22,2 m/s"
+    },
+    {
+      "id": "speed-1f-1",
+      "topic": "geschwindigkeit",
+      "slot": "1f",
+      "type": "numeric",
+      "points": 1,
+      "prompt": "Die Sonne ist 150 000 000 km von der Erde entfernt. Licht ist 300 000 km/s schnell. Wie lange braucht das Sonnenlicht bis zur Erde?",
+      "parts": [
+        {
+          "value": 500,
+          "unit": "s",
+          "alternatives": [
+            {
+              "value": 8.33,
+              "unit": "min"
+            }
+          ]
+        }
+      ],
+      "units": [
+        "s",
+        "min",
+        "h",
+        "km",
+        "km/s"
+      ],
+      "explanation": "t = s : v = 150 000 000 km : 300 000 km/s = 500 s (etwas mehr als 8 Minuten)"
+    },
+    {
+      "id": "speed-1f-2",
+      "topic": "geschwindigkeit",
+      "slot": "1f",
+      "type": "numeric",
+      "points": 1,
+      "prompt": "Der Mond ist 384 000 km von der Erde entfernt. Licht ist 300 000 km/s schnell. Wie lange braucht das Licht vom Mond bis zur Erde?",
+      "parts": [
+        {
+          "value": 1.28,
+          "unit": "s"
+        }
+      ],
+      "units": [
+        "s",
+        "min",
+        "h",
+        "km",
+        "km/s"
+      ],
+      "explanation": "t = s : v = 384 000 km : 300 000 km/s = 1,28 s"
+    },
+    {
+      "id": "speed-1f-3",
+      "topic": "geschwindigkeit",
+      "slot": "1f",
+      "type": "numeric",
+      "points": 1,
+      "prompt": "Licht ist 300 000 km/s schnell. Wie lange braucht es für 900 000 km?",
+      "parts": [
+        {
+          "value": 3,
+          "unit": "s"
+        }
+      ],
+      "units": [
+        "s",
+        "min",
+        "h",
+        "km",
+        "km/s"
+      ],
+      "explanation": "t = s : v = 900 000 km : 300 000 km/s = 3 s"
+    },
+    {
+      "id": "eye-2a-1",
+      "topic": "auge_lichtquellen",
+      "slot": "2a",
+      "type": "cloze",
+      "points": 5,
+      "prompt": "Setze die Wörter richtig ein.",
+      "text": "Die {} schützt das Auge von außen. Durch die {} (das Sehloch) fällt Licht ins Auge. Die {} bündelt das Licht. Auf der {} entsteht das Bild. Über den {} geht die Information ans Gehirn.",
+      "blanks": [
+        [
+          "Hornhaut"
+        ],
+        [
+          "Pupille"
+        ],
+        [
+          "Linse"
+        ],
+        [
+          "Netzhaut"
+        ],
+        [
+          "Sehnerv"
+        ]
+      ],
+      "wordBank": [
+        "Netzhaut",
+        "Linse",
+        "Pupille",
+        "Sehnerv",
+        "Hornhaut"
+      ],
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+    },
+    {
+      "id": "eye-2a-2",
+      "topic": "auge_lichtquellen",
+      "slot": "2a",
+      "type": "cloze_free",
+      "points": 5,
+      "prompt": "Ergänze die fehlenden Wörter.",
+      "text": "Die {} schützt das Auge von außen. Durch die {} (das Sehloch) fällt Licht ins Auge. Die {} bündelt das Licht. Auf der {} entsteht das Bild. Über den {} geht die Information ans Gehirn.",
+      "blanks": [
+        [
+          "Hornhaut"
+        ],
+        [
+          "Pupille"
+        ],
+        [
+          "Linse",
+          "Augenlinse"
+        ],
+        [
+          "Netzhaut"
+        ],
+        [
+          "Sehnerv",
+          "Sehnerven"
+        ]
+      ],
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+    },
+    {
+      "id": "eye-2b-1",
+      "topic": "auge_lichtquellen",
+      "slot": "2b",
+      "type": "free_text",
+      "points": 2,
+      "prompt": "Wodurch unterscheidet sich das Auge des Nautilus vom Auge des Menschen? Was bedeutet das für das Sehen?",
+      "sampleAnswer": "Der Nautilus hat keine Linse, sondern nur ein Loch (wie eine Lochkamera). Deshalb sieht er unscharf und kann nicht scharfstellen. Der Mensch hat eine Linse und sieht scharf.",
+      "keywords": [
+        "keine Linse, nur ein Loch",
+        "sieht unscharf",
+        "kann nicht scharfstellen"
+      ]
+    },
+    {
+      "id": "eye-2c-1",
+      "topic": "auge_lichtquellen",
+      "slot": "2c",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Was bedeutet Akkommodation?",
+      "sampleAnswer": "Akkommodation ist das Scharfstellen des Auges. Ringmuskeln (Ziliarmuskeln) ändern dabei die Krümmung der Linse.",
+      "keywords": [
+        "Scharfstellen",
+        "Linse ändert ihre Krümmung",
+        "Ringmuskeln"
+      ]
+    },
+    {
+      "id": "eye-2c-2",
+      "topic": "auge_lichtquellen",
+      "slot": "2c",
+      "type": "single_choice",
+      "points": 1,
+      "prompt": "Was bedeutet Akkommodation?",
+      "options": [
+        "Die Pupille wird bei hellem Licht kleiner.",
+        "Die Linse wird durch Muskeln stärker oder schwächer gekrümmt, damit das Bild scharf wird.",
+        "Das Auge gewöhnt sich an die Dunkelheit.",
+        "Das Bild auf der Netzhaut wird umgedreht."
+      ],
+      "correctIndex": 1,
+      "explanation": "Bei der Akkommodation ändern Ringmuskeln die Krümmung der Linse. So stellt das Auge scharf."
+    },
+    {
+      "id": "light-3a-1",
+      "topic": "auge_lichtquellen",
+      "slot": "3a",
+      "type": "assign",
+      "points": 2,
+      "prompt": "Sender oder Empfänger von Licht? Ordne zu.",
+      "categories": [
+        "Sender",
+        "Empfänger"
+      ],
+      "items": [
+        {
+          "text": "Glühbirne",
+          "category": "Sender"
+        },
+        {
+          "text": "Galaxie",
+          "category": "Sender"
+        },
+        {
+          "text": "Lampion",
+          "category": "Sender"
+        },
+        {
+          "text": "Auge",
+          "category": "Empfänger"
+        },
+        {
+          "text": "Kamera",
+          "category": "Empfänger"
+        },
+        {
+          "text": "Schlangenauge",
+          "category": "Empfänger"
+        }
+      ],
+      "explanation": "Sender schicken Licht aus. Empfänger nehmen Licht auf."
+    },
+    {
+      "id": "light-3a-2",
+      "topic": "auge_lichtquellen",
+      "slot": "3a",
+      "type": "assign",
+      "points": 2,
+      "prompt": "Sender oder Empfänger von Licht? Ordne zu.",
+      "categories": [
+        "Sender",
+        "Empfänger"
+      ],
+      "items": [
+        {
+          "text": "Kerze",
+          "category": "Sender"
+        },
+        {
+          "text": "Stern",
+          "category": "Sender"
+        },
+        {
+          "text": "Taschenlampe",
+          "category": "Sender"
+        },
+        {
+          "text": "Katzenauge",
+          "category": "Empfänger"
+        },
+        {
+          "text": "Handykamera",
+          "category": "Empfänger"
+        },
+        {
+          "text": "Fotoapparat",
+          "category": "Empfänger"
+        }
+      ],
+      "explanation": "Sender schicken Licht aus. Empfänger nehmen Licht auf."
+    },
+    {
+      "id": "light-3b-1",
+      "topic": "auge_lichtquellen",
+      "slot": "3b",
+      "type": "assign",
+      "points": 3,
+      "prompt": "Welche Art von Lichtquelle ist das? Ordne zu.",
+      "categories": [
+        "natürliche aktive Lichtquelle",
+        "künstliche aktive Lichtquelle",
+        "passive Lichtquelle"
+      ],
+      "items": [
+        {
+          "text": "Sonne",
+          "category": "natürliche aktive Lichtquelle"
+        },
+        {
+          "text": "Blitz",
+          "category": "natürliche aktive Lichtquelle"
+        },
+        {
+          "text": "Glühwürmchen",
+          "category": "natürliche aktive Lichtquelle"
+        },
+        {
+          "text": "Taschenlampe",
+          "category": "künstliche aktive Lichtquelle"
+        },
+        {
+          "text": "Kerze",
+          "category": "künstliche aktive Lichtquelle"
+        },
+        {
+          "text": "Mond",
+          "category": "passive Lichtquelle"
+        },
+        {
+          "text": "Spiegel",
+          "category": "passive Lichtquelle"
+        },
+        {
+          "text": "Wasseroberfläche",
+          "category": "passive Lichtquelle"
+        },
+        {
+          "text": "Buch",
+          "category": "passive Lichtquelle"
+        }
+      ],
+      "explanation": "Aktive Lichtquellen erzeugen selbst Licht, natürliche ganz ohne Menschen. Passive Lichtquellen werfen nur fremdes Licht zurück."
+    },
+    {
+      "id": "light-3b-2",
+      "topic": "auge_lichtquellen",
+      "slot": "3b",
+      "type": "assign",
+      "points": 3,
+      "prompt": "Welche Art von Lichtquelle ist das? Ordne zu.",
+      "categories": [
+        "natürliche aktive Lichtquelle",
+        "künstliche aktive Lichtquelle",
+        "passive Lichtquelle"
+      ],
+      "items": [
+        {
+          "text": "Stern",
+          "category": "natürliche aktive Lichtquelle"
+        },
+        {
+          "text": "Polarlicht",
+          "category": "natürliche aktive Lichtquelle"
+        },
+        {
+          "text": "Blitz",
+          "category": "natürliche aktive Lichtquelle"
+        },
+        {
+          "text": "Glühbirne",
+          "category": "künstliche aktive Lichtquelle"
+        },
+        {
+          "text": "Handy-Bildschirm",
+          "category": "künstliche aktive Lichtquelle"
+        },
+        {
+          "text": "Mond",
+          "category": "passive Lichtquelle"
+        },
+        {
+          "text": "Schnee",
+          "category": "passive Lichtquelle"
+        },
+        {
+          "text": "Tisch",
+          "category": "passive Lichtquelle"
+        },
+        {
+          "text": "Reflektor am Fahrrad",
+          "category": "passive Lichtquelle"
+        }
+      ],
+      "explanation": "Aktive Lichtquellen erzeugen selbst Licht, natürliche ganz ohne Menschen. Passive Lichtquellen werfen nur fremdes Licht zurück."
+    },
+    {
+      "id": "light-3c-1",
+      "topic": "auge_lichtquellen",
+      "slot": "3c",
+      "type": "free_text",
+      "points": 2,
+      "prompt": "Wann können wir einen Gegenstand sehen?",
+      "sampleAnswer": "Wir sehen einen Gegenstand, wenn Licht von ihm in unser Auge gelangt. Dazu müssen die Augen offen sein und es darf kein Hindernis dazwischen sein.",
+      "keywords": [
+        "Licht kommt vom Gegenstand ins Auge",
+        "Augen offen",
+        "kein Hindernis dazwischen"
+      ]
+    },
+    {
+      "id": "light-3d-1",
+      "topic": "auge_lichtquellen",
+      "slot": "3d",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Was ist der Unterschied zwischen direkter und indirekter Beleuchtung?",
+      "sampleAnswer": "Bei direkter Beleuchtung kommt das Licht von einer aktiven Lichtquelle. Bei indirekter Beleuchtung kommt es über eine passive Lichtquelle, die das Licht nur zurückwirft.",
+      "keywords": [
+        "direkt: aktive Lichtquelle",
+        "indirekt: über eine passive Lichtquelle"
+      ]
+    },
+    {
+      "id": "light-3d-2",
+      "topic": "auge_lichtquellen",
+      "slot": "3d",
+      "type": "single_choice",
+      "points": 1,
+      "prompt": "In der Nacht beleuchtet der Mond einen Weg. Welche Beleuchtung ist das?",
+      "options": [
+        "direkte Beleuchtung, weil der Mond hell ist",
+        "indirekte Beleuchtung, weil der Mond eine passive Lichtquelle ist",
+        "gar keine Beleuchtung",
+        "direkte Beleuchtung, weil der Mond eine aktive Lichtquelle ist"
+      ],
+      "correctIndex": 1,
+      "explanation": "Der Mond leuchtet nicht selbst. Er wirft Sonnenlicht zurück, er ist eine passive Lichtquelle. Das ist indirekte Beleuchtung."
+    },
+    {
+      "id": "prop-4a-1",
+      "topic": "lichtausbreitung",
+      "slot": "4a",
+      "type": "true_false",
+      "points": 3,
+      "prompt": "Richtig oder falsch?",
+      "statements": [
+        {
+          "text": "Licht ist sofort überall da.",
+          "correct": false
+        },
+        {
+          "text": "Licht breitet sich geradlinig aus.",
+          "correct": true
+        },
+        {
+          "text": "Ein Lichtjahr ist eine Zeitangabe.",
+          "correct": false
+        },
+        {
+          "text": "Den Lichtstrom kann man sich wie viele kleine Lichtblitze vorstellen.",
+          "correct": true
+        },
+        {
+          "text": "Leuchten zwei Lampen auf denselben Punkt, ist er heller.",
+          "correct": true
+        },
+        {
+          "text": "Einen Lichtstrahl sieht man von der Seite nur, wenn Staub oder Rauch in der Luft ist.",
+          "correct": true
+        }
+      ],
+      "explanation": "Licht braucht Zeit und breitet sich geradlinig aus. Ein Lichtjahr ist eine Strecke, keine Zeit."
+    },
+    {
+      "id": "prop-4a-2",
+      "topic": "lichtausbreitung",
+      "slot": "4a",
+      "type": "true_false",
+      "points": 3,
+      "prompt": "Richtig oder falsch?",
+      "statements": [
+        {
+          "text": "Licht braucht Zeit, um von der Sonne zur Erde zu kommen.",
+          "correct": true
+        },
+        {
+          "text": "Licht breitet sich in Kurven aus.",
+          "correct": false
+        },
+        {
+          "text": "Ein Lichtjahr ist eine Strecke.",
+          "correct": true
+        },
+        {
+          "text": "In ganz sauberer Luft sieht man einen Lichtstrahl von der Seite besonders gut.",
+          "correct": false
+        },
+        {
+          "text": "Zwei Lampen machen einen Punkt nicht heller als eine Lampe.",
+          "correct": false
+        },
+        {
+          "text": "Den Lichtstrom kann man sich wie viele kleine Lichtblitze vorstellen.",
+          "correct": true
+        }
+      ],
+      "explanation": "Licht braucht Zeit und breitet sich geradlinig aus. Ein Lichtjahr ist eine Strecke, keine Zeit."
+    },
+    {
+      "id": "prop-4b-1",
+      "topic": "lichtausbreitung",
+      "slot": "4b",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Was ist ein Lichtjahr?",
+      "sampleAnswer": "Ein Lichtjahr ist die Strecke, die das Licht in einem Jahr zurücklegt.",
+      "keywords": [
+        "eine Strecke (keine Zeit)",
+        "Weg des Lichts in einem Jahr"
+      ]
+    },
+    {
+      "id": "prop-4b-2",
+      "topic": "lichtausbreitung",
+      "slot": "4b",
+      "type": "single_choice",
+      "points": 1,
+      "prompt": "Was ist ein Lichtjahr?",
+      "options": [
+        "die Zeit, die das Licht von der Sonne zur Erde braucht",
+        "ein Jahr mit besonders viel Sonnenschein",
+        "die Strecke, die das Licht in einem Jahr zurücklegt",
+        "die Geschwindigkeit des Lichts"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr."
+    },
+    {
+      "id": "prop-4c-1",
+      "topic": "lichtausbreitung",
+      "slot": "4c",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Du schaltest eine Taschenlampe aus. Das Licht ist nicht sofort überall weg, sie leuchtet noch ganz kurz nach. Warum?",
+      "sampleAnswer": "Weil Licht Zeit braucht. Das Licht, das schon unterwegs ist, fliegt noch weiter, bis es ankommt.",
+      "keywords": [
+        "Licht braucht Zeit",
+        "Licht ist noch unterwegs"
+      ]
+    },
+    {
+      "id": "shadow-5a-1",
+      "topic": "schatten",
+      "slot": "5a",
+      "type": "free_text",
+      "points": 2,
+      "prompt": "Was ist ein Kernschatten? Was ist ein Halbschatten?",
+      "sampleAnswer": "Im Kernschatten kommt von keiner Lichtquelle Licht an. Im Halbschatten kommt nur von einer Lichtquelle Licht an.",
+      "keywords": [
+        "Kernschatten: von keiner Lichtquelle Licht",
+        "Halbschatten: nur von einer Lichtquelle Licht"
+      ]
+    },
+    {
+      "id": "shadow-5a-2",
+      "topic": "schatten",
+      "slot": "5a",
+      "type": "cloze",
+      "points": 2,
+      "prompt": "Setze die Wörter richtig ein.",
+      "text": "Im {} kommt von keiner Lichtquelle Licht an. Im {} kommt nur von einer der beiden Lichtquellen Licht an.",
+      "blanks": [
+        [
+          "Kernschatten"
+        ],
+        [
+          "Halbschatten"
+        ]
+      ],
+      "wordBank": [
+        "Halbschatten",
+        "Kernschatten",
+        "Lichtstrom"
+      ],
+      "explanation": "Kernschatten: kein Licht. Halbschatten: Licht von nur einer Lichtquelle."
+    },
+    {
+      "id": "shadow-5b-1",
+      "topic": "schatten",
+      "slot": "5b",
+      "type": "diagram",
+      "points": 5,
+      "prompt": "Zwei Lampen L1 und L2 beleuchten ein Hindernis vor einem Schirm. Von welchen Lampen kommt Licht zu den Punkten A bis E?",
+      "diagram": {
+        "kind": "shadow",
+        "subtype": "assign",
+        "scene": {
+          "lamps": [
+            {
+              "name": "L1",
+              "position": {
+                "x": 0.1,
+                "y": 0.35
+              }
+            },
+            {
+              "name": "L2",
+              "position": {
+                "x": 0.1,
+                "y": 0.65
+              }
+            }
+          ],
+          "obstacles": [
+            {
+              "from": {
+                "x": 0.55,
+                "y": 0.38
+              },
+              "to": {
+                "x": 0.55,
+                "y": 0.62
+              }
+            }
+          ],
+          "screen": {
+            "from": {
+              "x": 0.9,
+              "y": 0.02
+            },
+            "to": {
+              "x": 0.9,
+              "y": 0.98
+            }
+          },
+          "points": [
+            {
+              "name": "A",
+              "position": {
+                "x": 0.3,
+                "y": 0.5
+              }
+            },
+            {
+              "name": "B",
+              "position": {
+                "x": 0.9,
+                "y": 0.5
+              }
+            },
+            {
+              "name": "C",
+              "position": {
+                "x": 0.9,
+                "y": 0.29
+              }
+            },
+            {
+              "name": "D",
+              "position": {
+                "x": 0.9,
+                "y": 0.71
+              }
+            },
+            {
+              "name": "E",
+              "position": {
+                "x": 0.9,
+                "y": 0.07
+              }
+            }
+          ]
+        }
+      },
+      "explanation": "Zeichne in Gedanken eine gerade Linie von jeder Lampe zum Punkt. Ist das Hindernis im Weg, kommt von dieser Lampe kein Licht an."
+    },
+    {
+      "id": "shadow-5b-2",
+      "topic": "schatten",
+      "slot": "5b",
+      "type": "diagram",
+      "points": 5,
+      "prompt": "Zwei Lampen L1 und L2 beleuchten ein Hindernis vor einem Schirm. Von welchen Lampen kommt Licht zu den Punkten A bis E?",
+      "diagram": {
+        "kind": "shadow",
+        "subtype": "assign",
+        "scene": {
+          "lamps": [
+            {
+              "name": "L1",
+              "position": {
+                "x": 0.1,
+                "y": 0.35
+              }
+            },
+            {
+              "name": "L2",
+              "position": {
+                "x": 0.1,
+                "y": 0.65
+              }
+            }
+          ],
+          "obstacles": [
+            {
+              "from": {
+                "x": 0.55,
+                "y": 0.38
+              },
+              "to": {
+                "x": 0.55,
+                "y": 0.62
+              }
+            }
+          ],
+          "screen": {
+            "from": {
+              "x": 0.9,
+              "y": 0.02
+            },
+            "to": {
+              "x": 0.9,
+              "y": 0.98
+            }
+          },
+          "points": [
+            {
+              "name": "A",
+              "position": {
+                "x": 0.9,
+                "y": 0.93
+              }
+            },
+            {
+              "name": "B",
+              "position": {
+                "x": 0.9,
+                "y": 0.29
+              }
+            },
+            {
+              "name": "C",
+              "position": {
+                "x": 0.9,
+                "y": 0.5
+              }
+            },
+            {
+              "name": "D",
+              "position": {
+                "x": 0.9,
+                "y": 0.71
+              }
+            },
+            {
+              "name": "E",
+              "position": {
+                "x": 0.3,
+                "y": 0.5
+              }
+            }
+          ]
+        }
+      },
+      "explanation": "Zeichne in Gedanken eine gerade Linie von jeder Lampe zum Punkt. Ist das Hindernis im Weg, kommt von dieser Lampe kein Licht an."
+    },
+    {
+      "id": "shadow-5b-3",
+      "topic": "schatten",
+      "slot": "5b",
+      "type": "diagram",
+      "points": 5,
+      "prompt": "Zwei Lampen L1 und L2 beleuchten ein Hindernis vor einem Schirm. Von welchen Lampen kommt Licht zu den Punkten A bis E?",
+      "diagram": {
+        "kind": "shadow",
+        "subtype": "assign",
+        "scene": {
+          "lamps": [
+            {
+              "name": "L1",
+              "position": {
+                "x": 0.1,
+                "y": 0.35
+              }
+            },
+            {
+              "name": "L2",
+              "position": {
+                "x": 0.1,
+                "y": 0.65
+              }
+            }
+          ],
+          "obstacles": [
+            {
+              "from": {
+                "x": 0.55,
+                "y": 0.38
+              },
+              "to": {
+                "x": 0.55,
+                "y": 0.62
+              }
+            }
+          ],
+          "screen": {
+            "from": {
+              "x": 0.9,
+              "y": 0.02
+            },
+            "to": {
+              "x": 0.9,
+              "y": 0.98
+            }
+          },
+          "points": [
+            {
+              "name": "A",
+              "position": {
+                "x": 0.68,
+                "y": 0.5
+              }
+            },
+            {
+              "name": "B",
+              "position": {
+                "x": 0.9,
+                "y": 0.07
+              }
+            },
+            {
+              "name": "C",
+              "position": {
+                "x": 0.9,
+                "y": 0.71
+              }
+            },
+            {
+              "name": "D",
+              "position": {
+                "x": 0.9,
+                "y": 0.5
+              }
+            },
+            {
+              "name": "E",
+              "position": {
+                "x": 0.9,
+                "y": 0.29
+              }
+            }
+          ]
+        }
+      },
+      "explanation": "Zeichne in Gedanken eine gerade Linie von jeder Lampe zum Punkt. Ist das Hindernis im Weg, kommt von dieser Lampe kein Licht an."
+    },
+    {
+      "id": "shadow-5c-1",
+      "topic": "schatten",
+      "slot": "5c",
+      "type": "cloze",
+      "points": 2,
+      "prompt": "Setze ein. Du kannst ein Wort auch zweimal verwenden.",
+      "text": "Rückt der Gegenstand näher an die Lichtquelle, wird sein Schatten {}. Rückt der Schirm weiter weg, wird der Schatten {}.",
+      "blanks": [
+        [
+          "größer",
+          "groesser"
+        ],
+        [
+          "größer",
+          "groesser"
+        ]
+      ],
+      "wordBank": [
+        "größer",
+        "kleiner"
+      ],
+      "explanation": "Näher an der Lichtquelle verdeckt der Gegenstand mehr Licht. Und je weiter der Schirm weg ist, desto mehr breitet sich der Schatten aus."
+    },
+    {
+      "id": "shadow-5c-2",
+      "topic": "schatten",
+      "slot": "5c",
+      "type": "cloze",
+      "points": 2,
+      "prompt": "Setze ein. Du kannst ein Wort auch zweimal verwenden.",
+      "text": "Rückt der Gegenstand weiter weg von der Lichtquelle, wird sein Schatten {}. Rückt der Schirm näher heran, wird der Schatten {}.",
+      "blanks": [
+        [
+          "kleiner"
+        ],
+        [
+          "kleiner"
+        ]
+      ],
+      "wordBank": [
+        "größer",
+        "kleiner"
+      ],
+      "explanation": "Weiter weg von der Lichtquelle verdeckt der Gegenstand weniger Licht. Und je näher der Schirm ist, desto weniger breitet sich der Schatten aus."
+    },
+    {
+      "id": "moon-6a-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "6a",
+      "type": "diagram",
+      "points": 2,
+      "prompt": "Das Sonnenlicht kommt von links. Der Mond umkreist die Erde gegen den Uhrzeigersinn. Welche Mondphase sehen wir an den Positionen 1 bis 4?",
+      "diagram": {
+        "kind": "moon",
+        "subtype": "assign",
+        "positions": [
+          {
+            "label": "1",
+            "angle": 180
+          },
+          {
+            "label": "2",
+            "angle": 270
+          },
+          {
+            "label": "3",
+            "angle": 0
+          },
+          {
+            "label": "4",
+            "angle": 90
+          }
+        ]
+      },
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+    },
+    {
+      "id": "moon-6a-2",
+      "topic": "mond_jahreszeiten",
+      "slot": "6a",
+      "type": "diagram",
+      "points": 2,
+      "prompt": "Das Sonnenlicht kommt von links. Der Mond umkreist die Erde gegen den Uhrzeigersinn. Welche Mondphase sehen wir an den Positionen 1 bis 4?",
+      "diagram": {
+        "kind": "moon",
+        "subtype": "assign",
+        "positions": [
+          {
+            "label": "1",
+            "angle": 0
+          },
+          {
+            "label": "2",
+            "angle": 90
+          },
+          {
+            "label": "3",
+            "angle": 180
+          },
+          {
+            "label": "4",
+            "angle": 270
+          }
+        ]
+      },
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+    },
+    {
+      "id": "moon-6a-3",
+      "topic": "mond_jahreszeiten",
+      "slot": "6a",
+      "type": "diagram",
+      "points": 2,
+      "prompt": "Das Sonnenlicht kommt von links. Der Mond umkreist die Erde gegen den Uhrzeigersinn. Welche Mondphase sehen wir an den Positionen 1 bis 4?",
+      "diagram": {
+        "kind": "moon",
+        "subtype": "assign",
+        "positions": [
+          {
+            "label": "1",
+            "angle": 90
+          },
+          {
+            "label": "2",
+            "angle": 180
+          },
+          {
+            "label": "3",
+            "angle": 270
+          },
+          {
+            "label": "4",
+            "angle": 0
+          }
+        ]
+      },
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+    },
+    {
+      "id": "moon-6b-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "6b",
+      "type": "free_text",
+      "points": 2,
+      "prompt": "Warum sehen wir den Mond in verschiedenen Phasen?",
+      "sampleAnswer": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nachdem, wo er gerade steht, sehen wir von der Erde aus mehr von der Tagseite oder mehr von der Nachtseite. Bei Neumond sehen wir nur die Nachtseite.",
+      "keywords": [
+        "Mond hat Tag- und Nachtseite",
+        "je nach Stellung sehen wir mehr Tag- oder Nachtseite",
+        "Neumond: nur die Nachtseite"
+      ]
+    },
+    {
+      "id": "moon-6c-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "6c",
+      "type": "free_text",
+      "points": 2,
+      "prompt": "Wie stehen Sonne, Erde und Mond bei einer Mondfinsternis? Bei welcher Mondphase kann sie vorkommen?",
+      "sampleAnswer": "Sonne, Erde und Mond stehen auf einer Linie, die Erde ist in der Mitte. Eine Mondfinsternis gibt es nur bei Vollmond.",
+      "keywords": [
+        "Sonne – Erde – Mond auf einer Linie",
+        "nur bei Vollmond"
+      ]
+    },
+    {
+      "id": "moon-6c-2",
+      "topic": "mond_jahreszeiten",
+      "slot": "6c",
+      "type": "cloze",
+      "points": 2,
+      "prompt": "Setze die Wörter richtig ein.",
+      "text": "Bei einer Mondfinsternis steht die {} genau zwischen Sonne und Mond. Eine Mondfinsternis gibt es nur bei {}.",
+      "blanks": [
+        [
+          "Erde"
+        ],
+        [
+          "Vollmond"
+        ]
+      ],
+      "wordBank": [
+        "Sonne",
+        "Erde",
+        "Vollmond",
+        "Neumond"
+      ],
+      "explanation": "Sonne – Erde – Mond stehen auf einer Linie. Das geht nur bei Vollmond."
+    },
+    {
+      "id": "moon-6d-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "6d",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Bei Neumond ist der Mond auch dunkel. Was ist bei einer Mondfinsternis anders?",
+      "sampleAnswer": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite.",
+      "keywords": [
+        "Erdschatten fällt auf den Mond",
+        "Neumond: wir sehen die Nachtseite"
+      ]
+    },
+    {
+      "id": "moon-6e-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "6e",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Was ist eine partielle Mondfinsternis?",
+      "sampleAnswer": "Bei einer partiellen Mondfinsternis wandert nicht der ganze Mond durch den Kernschatten der Erde, sondern nur ein Teil.",
+      "keywords": [
+        "nur ein Teil des Mondes",
+        "im Kernschatten der Erde"
+      ]
+    },
+    {
+      "id": "moon-6e-2",
+      "topic": "mond_jahreszeiten",
+      "slot": "6e",
+      "type": "single_choice",
+      "points": 1,
+      "prompt": "Was ist eine partielle Mondfinsternis?",
+      "options": [
+        "Der Mond ist ganz im Kernschatten der Erde.",
+        "Nur ein Teil des Mondes ist im Kernschatten der Erde.",
+        "Der Mond verdeckt einen Teil der Sonne.",
+        "Man sieht den Mond nur von einem Teil der Erde aus."
+      ],
+      "correctIndex": 1,
+      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde."
+    },
+    {
+      "id": "eclipse-7a-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "7a",
+      "type": "cloze",
+      "points": 4,
+      "prompt": "Setze die Wörter richtig ein.",
+      "text": "Bei einer Sonnenfinsternis schiebt sich der {} zwischen Sonne und Erde. Sein Schatten fällt auf die {}. Der Kernschatten ist nur etwa 100 km breit. Deshalb sieht man die Finsternis nur von einem {} Teil der Erde aus. Ist der Mond gerade weit von der Erde entfernt, entsteht eine {} Sonnenfinsternis.",
+      "blanks": [
+        [
+          "Mond"
+        ],
+        [
+          "Erde"
+        ],
+        [
+          "kleinen"
+        ],
+        [
+          "ringförmige"
+        ]
+      ],
+      "wordBank": [
+        "Erde",
+        "ringförmige",
+        "Mond",
+        "großen",
+        "kleinen",
+        "totale",
+        "Sonne"
+      ],
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Ist er weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+    },
+    {
+      "id": "eclipse-7a-2",
+      "topic": "mond_jahreszeiten",
+      "slot": "7a",
+      "type": "cloze_free",
+      "points": 4,
+      "prompt": "Ergänze die fehlenden Wörter.",
+      "text": "Bei einer Sonnenfinsternis schiebt sich der {} zwischen Sonne und Erde. Sein Schatten fällt auf die {}. Der Kernschatten ist nur etwa 100 km breit. Deshalb sieht man die Finsternis nur von einem {} Teil der Erde aus. Ist der Mond gerade weit von der Erde entfernt, entsteht eine {} Sonnenfinsternis.",
+      "blanks": [
+        [
+          "Mond"
+        ],
+        [
+          "Erde"
+        ],
+        [
+          "kleinen",
+          "sehr kleinen",
+          "winzigen"
+        ],
+        [
+          "ringförmige",
+          "ringfoermige"
+        ]
+      ],
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Ist er weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+    },
+    {
+      "id": "eclipse-7b-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "7b",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Warum sieht man Mondfinsternisse öfter als Sonnenfinsternisse?",
+      "sampleAnswer": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, und das sieht man von der ganzen Nachtseite der Erde aus. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde.",
+      "keywords": [
+        "Erdschatten bedeckt den ganzen Mond",
+        "von der ganzen Nachtseite sichtbar",
+        "Mondschatten trifft nur einen kleinen Teil der Erde"
+      ]
+    },
+    {
+      "id": "season-8a-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "8a",
+      "type": "match",
+      "points": 2,
+      "prompt": "Wann beginnen die Jahreszeiten? Verbinde.",
+      "pairs": [
+        {
+          "left": "Frühling",
+          "right": "21. März"
+        },
+        {
+          "left": "Sommer",
+          "right": "21. Juni"
+        },
+        {
+          "left": "Herbst",
+          "right": "23. September"
+        },
+        {
+          "left": "Winter",
+          "right": "21. Dezember"
+        }
+      ],
+      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember."
+    },
+    {
+      "id": "season-8b-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "8b",
+      "type": "free_text",
+      "points": 2,
+      "prompt": "Warum gibt es Jahreszeiten?",
+      "sampleAnswer": "Die Erdachse ist geneigt. Deshalb ist einmal die Nordhalbkugel und einmal die Südhalbkugel stärker der Sonne zugewandt. Dort treffen die Sonnenstrahlen steiler auf und es ist wärmer. Der Abstand zur Sonne ist nicht der Grund.",
+      "keywords": [
+        "geneigte Erdachse",
+        "mal Nord-, mal Südhalbkugel der Sonne zugewandt",
+        "steilere Strahlen = wärmer",
+        "nicht der Abstand zur Sonne"
+      ]
+    },
+    {
+      "id": "season-8b-2",
+      "topic": "mond_jahreszeiten",
+      "slot": "8b",
+      "type": "single_choice",
+      "points": 2,
+      "prompt": "Warum gibt es Jahreszeiten?",
+      "options": [
+        "Weil die Erde im Sommer näher bei der Sonne ist.",
+        "Weil die Sonne im Sommer stärker leuchtet.",
+        "Weil die Erdachse geneigt ist und die Sonnenstrahlen dadurch einmal steiler und einmal flacher auftreffen.",
+        "Weil sich die Erde im Winter langsamer dreht."
+      ],
+      "correctIndex": 2,
+      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle."
+    },
+    {
+      "id": "season-8c-1",
+      "topic": "mond_jahreszeiten",
+      "slot": "8c",
+      "type": "diagram",
+      "points": 4,
+      "prompt": "Auf die Fläche F1 fallen die Sonnenstrahlen senkrecht, auf die Fläche F2 schräg. Was passt zu F1, was zu F2?",
+      "diagram": {
+        "kind": "irradiation",
+        "subtype": "assign"
+      },
+      "categories": [
+        "F1",
+        "F2"
+      ],
+      "items": [
+        {
+          "text": "senkrechter Einfall",
+          "category": "F1"
+        },
+        {
+          "text": "Äquator",
+          "category": "F1"
+        },
+        {
+          "text": "starke Erwärmung",
+          "category": "F1"
+        },
+        {
+          "text": "starke Beleuchtung",
+          "category": "F1"
+        },
+        {
+          "text": "Sonne im Zenit",
+          "category": "F1"
+        },
+        {
+          "text": "schräger Einfall",
+          "category": "F2"
+        },
+        {
+          "text": "Österreich",
+          "category": "F2"
+        },
+        {
+          "text": "geringere Erwärmung",
+          "category": "F2"
+        },
+        {
+          "text": "geringere Beleuchtung",
+          "category": "F2"
+        }
+      ],
+      "explanation": "Fallen die Strahlen senkrecht ein, trifft viel Licht auf eine kleine Fläche. Fallen sie schräg ein, verteilt sich das gleiche Licht auf eine größere Fläche."
+    },
+    {
+      "id": "method-9a-1",
+      "topic": "arbeitsweise",
+      "slot": "9a",
+      "type": "free_text",
+      "points": 2,
+      "prompt": "Was ist ein Modell in der Physik? Wo hat ein Modell seine Grenzen?",
+      "sampleAnswer": "Ein Modell ist eine vereinfachte Vorstellung, die bestimmte Seiten der Wirklichkeit erklärt. Seine Grenze: Es gibt nie alle Eigenschaften der Wirklichkeit wieder.",
+      "keywords": [
+        "vereinfachte Vorstellung der Wirklichkeit",
+        "zeigt nie alle Eigenschaften"
+      ]
+    },
+    {
+      "id": "method-9b-1",
+      "topic": "arbeitsweise",
+      "slot": "9b",
+      "type": "assign",
+      "points": 2,
+      "prompt": "Gegenständliches oder theoretisches Modell? Ordne zu.",
+      "categories": [
+        "gegenständliches Modell",
+        "theoretisches Modell"
+      ],
+      "items": [
+        {
+          "text": "Globus",
+          "category": "gegenständliches Modell"
+        },
+        {
+          "text": "Modelleisenbahn",
+          "category": "gegenständliches Modell"
+        },
+        {
+          "text": "Spielzeugauto",
+          "category": "gegenständliches Modell"
+        },
+        {
+          "text": "Schnittmuster",
+          "category": "gegenständliches Modell"
+        },
+        {
+          "text": "Stadtplan auf Google Maps",
+          "category": "theoretisches Modell"
+        },
+        {
+          "text": "Atommodell",
+          "category": "theoretisches Modell"
+        }
+      ],
+      "explanation": "Ein gegenständliches Modell kannst du angreifen. Ein theoretisches Modell ist eine Vorstellung oder Darstellung."
+    },
+    {
+      "id": "method-9c-1",
+      "topic": "arbeitsweise",
+      "slot": "9c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Du misst eine Länge fünfmal: 34, 30, 33, 31, 32 cm. Berechne den Mittelwert.",
+      "parts": [
+        {
+          "value": 32,
+          "unit": "cm"
+        }
+      ],
+      "units": [
+        "cm",
+        "m",
+        "s",
+        "cm/s"
+      ],
+      "explanation": "Alle Werte zusammenzählen und durch die Anzahl teilen: 160 : 5 = 32 cm"
+    },
+    {
+      "id": "method-9c-2",
+      "topic": "arbeitsweise",
+      "slot": "9c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Du misst eine Zeit fünfmal: 12, 14, 13, 15, 11 s. Berechne den Mittelwert.",
+      "parts": [
+        {
+          "value": 13,
+          "unit": "s"
+        }
+      ],
+      "units": [
+        "s",
+        "min",
+        "m",
+        "m/s"
+      ],
+      "explanation": "Alle Werte zusammenzählen und durch die Anzahl teilen: 65 : 5 = 13 s"
+    },
+    {
+      "id": "method-9c-3",
+      "topic": "arbeitsweise",
+      "slot": "9c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Du misst eine Länge fünfmal: 50, 54, 52, 48, 51 cm. Berechne den Mittelwert.",
+      "parts": [
+        {
+          "value": 51,
+          "unit": "cm"
+        }
+      ],
+      "units": [
+        "cm",
+        "m",
+        "s",
+        "cm/s"
+      ],
+      "explanation": "Alle Werte zusammenzählen und durch die Anzahl teilen: 255 : 5 = 51 cm"
+    },
+    {
+      "id": "method-9c-4",
+      "topic": "arbeitsweise",
+      "slot": "9c",
+      "type": "numeric",
+      "points": 2,
+      "prompt": "Du misst eine Zeit fünfmal: 7, 9, 8, 10, 6 s. Berechne den Mittelwert.",
+      "parts": [
+        {
+          "value": 8,
+          "unit": "s"
+        }
+      ],
+      "units": [
+        "s",
+        "min",
+        "m",
+        "m/s"
+      ],
+      "explanation": "Alle Werte zusammenzählen und durch die Anzahl teilen: 40 : 5 = 8 s"
+    },
+    {
+      "id": "method-9d-1",
+      "topic": "arbeitsweise",
+      "slot": "9d",
+      "type": "free_text",
+      "points": 1,
+      "prompt": "Was macht man bei der Variablenkontrollmethode?",
+      "sampleAnswer": "Man ändert bei einem Versuch nur eine einzige Größe. Alle anderen Größen bleiben gleich.",
+      "keywords": [
+        "nur eine Größe ändern",
+        "alles andere bleibt gleich"
+      ]
+    },
+    {
+      "id": "method-9d-2",
+      "topic": "arbeitsweise",
+      "slot": "9d",
+      "type": "single_choice",
+      "points": 1,
+      "prompt": "Was macht man bei der Variablenkontrollmethode?",
+      "options": [
+        "Man ändert alle Größen gleichzeitig.",
+        "Man ändert nur eine Größe und lässt alle anderen gleich.",
+        "Man wiederholt den Versuch, ohne etwas zu ändern.",
+        "Man kontrolliert am Ende die Rechnung."
+      ],
+      "correctIndex": 1,
+      "explanation": "Nur so weißt du sicher, welche Größe für das Ergebnis verantwortlich ist."
+    },
+    {
+      "id": "method-9e-1",
+      "topic": "arbeitsweise",
+      "slot": "9e",
+      "type": "match",
+      "points": 2,
+      "prompt": "Womit beschäftigen sich diese Teilbereiche der Physik? Verbinde.",
+      "pairs": [
+        {
+          "left": "Optik",
+          "right": "Licht"
+        },
+        {
+          "left": "Mechanik",
+          "right": "Bewegung und Kräfte"
+        },
+        {
+          "left": "Thermodynamik",
+          "right": "Wärme"
+        },
+        {
+          "left": "Astronomie",
+          "right": "Himmelskörper"
+        }
+      ],
+      "explanation": "Optik: Licht. Mechanik: Bewegung und Kräfte. Thermodynamik: Wärme. Astronomie: Himmelskörper."
+    },
+    {
+      "id": "method-protocol-1",
+      "topic": "arbeitsweise",
+      "type": "order",
+      "points": 3,
+      "prompt": "Bringe die Teile eines Versuchsprotokolls in die richtige Reihenfolge.",
+      "sequence": [
+        "Kopf (Name, Datum)",
+        "Titel",
+        "Forschungsfrage",
+        "Hypothese",
+        "Material",
+        "Skizze",
+        "Durchführung",
+        "Beobachtung",
+        "Auswertung",
+        "Ergebnis und Fehlerbetrachtung"
+      ],
+      "explanation": "Zuerst kommt, was du herausfinden willst und was du vermutest. Dann, was du brauchst und tust. Am Schluss, was du beobachtest und was herauskommt."
+    },
+    {
+      "id": "method-question-1",
+      "topic": "arbeitsweise",
+      "type": "single_choice",
+      "points": 1,
+      "prompt": "Was ist eine Forschungsfrage?",
+      "options": [
+        "das Ergebnis des Versuchs",
+        "die Frage, die der Versuch beantworten soll",
+        "eine Liste der Materialien",
+        "eine Zeichnung des Versuchs"
+      ],
+      "correctIndex": 1,
+      "explanation": "Mit der Forschungsfrage beginnt jeder Versuch: Sie sagt, was du herausfinden willst."
+    },
+    {
+      "id": "bonus-10a-1",
+      "topic": "arbeitsweise",
+      "slot": "10a",
+      "type": "free_text",
+      "points": 1,
+      "bonus": true,
+      "prompt": "Was ist eine Hypothese?",
+      "sampleAnswer": "Eine Hypothese ist eine begründete Vermutung, die man vor dem Versuch aufstellt.",
+      "keywords": [
+        "begründete Vermutung",
+        "vor dem Versuch"
+      ]
+    },
+    {
+      "id": "bonus-10a-2",
+      "topic": "arbeitsweise",
+      "slot": "10a",
+      "type": "single_choice",
+      "points": 1,
+      "bonus": true,
+      "prompt": "Was ist eine Hypothese?",
+      "options": [
+        "das Ergebnis eines Versuchs",
+        "eine begründete Vermutung vor dem Versuch",
+        "eine Messung, die man wiederholt",
+        "die Skizze im Protokoll"
+      ],
+      "correctIndex": 1,
+      "explanation": "Eine Hypothese ist eine begründete Vermutung vor dem Versuch."
+    },
+    {
+      "id": "bonus-10b-1",
+      "topic": "arbeitsweise",
+      "slot": "10b",
+      "type": "free_text",
+      "points": 1,
+      "bonus": true,
+      "prompt": "Du lässt ein glattes und ein zerknülltes Blatt Papier gleichzeitig fallen. Welches ist schneller unten? Warum?",
+      "sampleAnswer": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst.",
+      "keywords": [
+        "das zerknüllte Blatt ist schneller",
+        "glattes Blatt: mehr Luftwiderstand"
+      ]
+    }
+  ]
+}

@@ -26,9 +26,8 @@ swift test
 
 ## Web-App
 
-`web/index.html` ist die App als eine Seite fürs Handy. Sie lädt `questions.json` aus demselben Ordner und wertet nach denselben Regeln aus wie PhysikCore. Lokal starten:
+`docs/` ist die App als Seite fürs Handy: `index.html` plus `questions.json`. Sie wertet nach denselben Regeln aus wie PhysikCore.
 
-```
-mkdir -p /tmp/physik && cp web/index.html PhysikCore/Sources/PhysikCore/Resources/questions.json /tmp/physik/
-python3 -m http.server --directory /tmp/physik
-```
+- Katalog geändert? `sh scripts/sync-web.sh` kopiert ihn nach `docs/`.
+- Lokal starten: `python3 -m http.server --directory docs`
+- GitHub Pages: Settings → Pages → „Deploy from a branch“, Ordner `/docs`.

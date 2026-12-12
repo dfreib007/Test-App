@@ -66,7 +66,7 @@ p { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
 .powered { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; color: var(--muted); font-size: 13px; }
-.powered img { height: 22px; width: auto; display: block; }
+.powered img { height: 32px; width: auto; display: block; }
 .hl { background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 3px; }
 :root[data-theme="dark"] .hl { background: none; color: var(--marker); padding: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hl { background: none; color: var(--marker); padding: 0; } }
@@ -1137,13 +1137,13 @@ function formSheet(title, intro, fields, action, run) {
   inputs[0].focus();
 }
 const classCode = () => String(cloudCfg.class || "");
-/* Fußzeile: Logo aus docs/evolit-logo.svg oder .png, ohne Datei bleibt der Schriftzug. */
+/* Fußzeile: ohne Logo-Datei bleibt der Schriftzug. */
 function poweredBy() {
   const name = h("b", { text: "Evolit" });
   const img = h("img", { alt: "Evolit", hidden: true });
   img.onload = () => { img.hidden = false; name.hidden = true; };
-  img.onerror = () => { if (img.src.endsWith(".svg")) img.src = "evolit-logo.png"; else img.remove(); };
-  img.src = "evolit-logo.svg";
+  img.onerror = () => img.remove();
+  img.src = "evolit-logo.png";
   return h("p", { class: "powered" }, h("span", { text: "Powered by" }), img, name);
 }
 const startView = () => (cloudOn() && !family ? loginView() : home());

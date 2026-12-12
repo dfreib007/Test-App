@@ -65,6 +65,8 @@ h3 { font-size: 17px; font-weight: 600; }
 p { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
+.powered { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; color: var(--muted); font-size: 13px; }
+.powered img { height: 22px; width: auto; display: block; }
 .hl { background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 3px; }
 :root[data-theme="dark"] .hl { background: none; color: var(--marker); padding: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hl { background: none; color: var(--marker); padding: 0; } }
@@ -1135,6 +1137,15 @@ function formSheet(title, intro, fields, action, run) {
   inputs[0].focus();
 }
 const classCode = () => String(cloudCfg.class || "");
+/* Fußzeile: Logo aus docs/evolit-logo.svg oder .png, ohne Datei bleibt der Schriftzug. */
+function poweredBy() {
+  const name = h("b", { text: "Evolit" });
+  const img = h("img", { alt: "Evolit", hidden: true });
+  img.onload = () => { img.hidden = false; name.hidden = true; };
+  img.onerror = () => { if (img.src.endsWith(".svg")) img.src = "evolit-logo.png"; else img.remove(); };
+  img.src = "evolit-logo.svg";
+  return h("p", { class: "powered" }, h("span", { text: "Powered by" }), img, name);
+}
 const startView = () => (cloudOn() && !family ? loginView() : home());
 
 /* Anmeldung: Klasse steht fest, das Kind tippt nur seinen Namen. */
@@ -1156,7 +1167,8 @@ function loginView() {
       h("div", { class: "field" }, h("label", { for: "f-name", text: "Dein Name" }), name),
       h("p", { class: "muted small", text: "Nimm immer denselben Namen. Gibt es deinen Vornamen zweimal in der Klasse, häng den ersten Buchstaben vom Nachnamen an." }),
       err, btn, offlineBtn),
-    h("button", { class: "btn quiet block", type: "button", text: "Admin", onclick: adminGate })));
+    h("button", { class: "btn quiet block", type: "button", text: "Admin", onclick: adminGate }),
+    poweredBy()));
 }
 
 /* Admin-Ansicht: wer hat was gelernt, wie viele Fehler */
@@ -1277,7 +1289,8 @@ function home() {
       h("span", { text: new Date(at.date).toLocaleDateString("de-AT", { day: "numeric", month: "numeric" }) }),
       h("span", { text: `${fmt(at.counted)} von ${fmt(at.max)} Punkten` }), h("span", { class: "g", text: at.grade })))) : null,
     h("button", { class: "btn quiet block", type: "button", text: "Einstellungen", onclick: settingsView }),
-    h("p", { class: "muted small", text: family ? "Dein Fortschritt wird für die Klasse gespeichert." : "Dein Fortschritt wird nur auf diesem Gerät gespeichert." }));
+    h("p", { class: "muted small", text: family ? "Dein Fortschritt wird für die Klasse gespeichert." : "Dein Fortschritt wird nur auf diesem Gerät gespeichert." }),
+    poweredBy());
   show(main);
 }
 

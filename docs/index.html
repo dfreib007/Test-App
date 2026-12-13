@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physik-Probetest</title>
-<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit 60 Minuten Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig; für je drei richtige Antworten schaltet man Kleidung und Tricks für ihn frei, von Kappe und Skateboard bis Salto und Grimasse. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
+<meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig; für je drei richtige Antworten schaltet man Kleidung und Tricks für ihn frei, von Kappe und Skateboard bis Salto und Grimasse. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -88,7 +88,10 @@ p { margin: 0; }
   border: 2.5px dashed var(--ink); cursor: pointer; }
 .racecard.open { border-style: solid; background: var(--marker); color: var(--on-marker); border-color: var(--on-marker); box-shadow: 4px 4px 0 var(--shadow); }
 .racecard:active { transform: translate(2px, 2px); }
-.racecard .tag { align-self: flex-start; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; }
+.racecard .pips { display: flex; gap: 6px; margin-left: auto; }
+.racecard .pips i { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; }
+.racecard .pips i.on { background: currentColor; }
+.racecard .tag { background: var(--ink); color: var(--paper); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; }
 .racecard canvas { flex: none; width: 110px; height: 75px; border-radius: 10px; border: 2px solid var(--ink); }
 .racecard .grow { display: flex; flex-direction: column; gap: 6px; }
 .racecard .grow > b { font-family: var(--display); font-size: 20px; }
@@ -510,7 +513,8 @@ const Core = {
 /* ---------- Zustand ---------- */
 let catalog = null, byId = {}, tests = [];
 let progress = store.get("progress", {});
-let settings = Object.assign({ calculator: true, minutes: 60, instant: true }, store.get("settings", {}));
+let settings = Object.assign({ calculator: true, minutes: 15, instant: true }, store.get("settings", {}));
+if (!settings.minutesChosen) settings.minutes = 15;   // Standard war früher 60 Minuten
 const app = document.getElementById("app");
 let tick = null;
 
@@ -1443,7 +1447,7 @@ function home() {
 
 function settingsView() {
   const save = () => store.set("settings", settings);
-  const minutes = [30, 45, 60, 75];
+  const minutes = [15, 30, 45, 60, 75];
   const paint = () => show(
     h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Einstellungen" }), miniDog(mood, true)),
     h("main", {},
@@ -1454,7 +1458,7 @@ function settingsView() {
       h("div", { class: "card" }, h("b", { text: "Rückmeldung im Probetest" }), h("p", { class: "muted small", text: "Beim echten Test gibt es die Lösungen erst nach der Abgabe." }),
         h("div", { class: "chips" }, [[true, "Nach jeder Aufgabe"], [false, "Erst nach der Abgabe"]].map(([v, label]) => h("button", { class: "chip" + (settings.instant === v ? " on" : ""), type: "button", "aria-pressed": String(settings.instant === v), text: label, onclick: () => { settings.instant = v; save(); paint(); } })))),
       h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }),
-        h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; save(); paint(); } })))),
+        h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; settings.minutesChosen = true; save(); paint(); } })))),
       h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt, deine Probetests und Newtons Sachen werden gelöscht.", [
         { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["attempts", "running", "mood"].forEach((k) => store.remove(k)); store.set("progress", progress); store.set("newton", newton); store.set("attempts", []); home(); } }, { label: "Zurück" }]) })));
   paint();
@@ -1592,6 +1596,7 @@ function selfRate(test) {
 }
 function finish(test) {
   let regular = 0, bonus = 0, max = 0;
+  const racesBefore = racesLeft();
   const items = test.items.map((it) => {
     const q = byId[it.qid], res = Core.grade(q, it.answer);
     if (q.bonus) bonus += res.earned; else { regular += res.earned; max += res.max; }
@@ -1605,6 +1610,10 @@ function finish(test) {
   store.set("attempts", store.get("attempts", []).concat(attempt).slice(-20));
   store.remove("running");
   queueAttempt(attempt);
+  const answered = test.items.filter((it) => Core.answered(byId[it.qid], it.answer)).length, needed = Math.ceil(test.items.length * RACE.minAnswered);
+  addRaces(answered >= needed ? RACE.perTest : 0, racesBefore);
+  if (answered >= needed) { raceNote = `Probetest geschafft: ${racesWord(RACE.perTest)} dazu. Du darfst jetzt ${racesLeft()}-mal fahren.`; }
+  else raceNote = `Für neue Rennen musst du mindestens ${needed} von ${test.items.length} Aufgaben beantworten. Diesmal waren es ${answered}.`;
   resultView(attempt, false, fresh);
 }
 function resultView(at, fromHistory, fresh) {
@@ -1619,7 +1628,7 @@ function resultView(at, fromHistory, fresh) {
         "Solide. Schau dir die Fehler an, dann geht noch mehr.", "Geschafft, aber knapp. Die Fehler üben wir gemeinsam.",
         "Schnüff. Das war noch nichts. Wir üben die Themen einzeln, dann klappt es."][g[0] - 1], "",
         h("span", { class: "mark", text: tallyText(at.items.length - wrong, at.items.length) })),
-      !fromHistory ? raceCard() : null,
+      !fromHistory ? raceCard(raceNote) : null,
       fresh && fresh.length ? h("div", { class: "unlock" }, h("b", { text: "Neu für Newton: " + fresh.map((i) => i.name).join(", ") }),
         h("button", { class: "btn primary", type: "button", text: "Zum Kleiderschrank", onclick: closetView })) : null,
       h("div", { class: "card" }, h("h3", { text: "Notenschlüssel" }),
@@ -1638,6 +1647,7 @@ function resultView(at, fromHistory, fresh) {
    Newtons Auto zeigt immer nach oben. Finger auflegen und ziehen lenkt, halten gibt Gas.
    Alle Stellschrauben stehen in RACE. */
 const RACE = {
+  perTest: 3, minAnswered: 0.75,                             // Rennen je Probetest; so viel vom Test muss beantwortet sein
   laps: 3, straight: 1100, radius: 320, width: 230,          // Strecke (Einheiten der Spielwelt)
   normal: 330, boost: 480, accel: 170, brake: 240,           // Tempo ohne und mit Halten, Anfahren und Ausrollen
   steer: 380, drift: 4.2, driftFrom: 385, slip: 0.4, inside: 0.5,     // Lenken; in Kurven trägt es schnelle Autos nach außen; Vorteil der Innenbahn (0 bis 1)
@@ -1645,7 +1655,12 @@ const RACE = {
   cats: [{ name: "Minka", color: "#e2574c", fur: "#f4a259", speed: 358 }, { name: "Felix", color: "#3f88c5", fur: "#8d99ae", speed: 372 },
     { name: "Luna", color: "#7b5ea7", fur: "#2b2d42", speed: 386 }]
 };
-const raceOpen = () => [LEGACY_TEST, ...storedTests()].some((id) => store.get("attempts", [], id).length > 0);
+const anyTestDone = () => [LEGACY_TEST, ...storedTests()].some((id) => store.get("attempts", [], id).length > 0);
+/* Rennen, die noch frei sind. Wer schon vor dem Spiel einen Probetest gemacht hat, startet mit einer vollen Runde. */
+const racesLeft = () => (newton.race && newton.race.left != null ? newton.race.left : anyTestDone() ? RACE.perTest : 0);
+function addRaces(n, base) { newton.race = Object.assign({ runs: 0, wins: 0 }, newton.race || {}, { left: Math.max(0, (base == null ? racesLeft() : base) + n) }); saveNewton(); }
+const racesWord = (n) => (n === 1 ? "1 Rennen" : n + " Rennen");
+let raceNote = "";   // Hinweis nach einem Probetest, der fürs Rennen nicht gereicht hat
 
 /* Strecke: Mittellinie als geschlossene Bahn, s = Weg entlang der Bahn, d = Abstand nach rechts. */
 const track = (() => {
@@ -1691,9 +1706,9 @@ function drawCar(c, color, who, tilt) {
   c.restore();
 }
 
-/* Karte auf der Startseite: gesperrt mit Hinweis, sonst Start des Rennens. */
-function raceCard() {
-  const open = raceOpen(), best = (newton.race || {}).best;
+/* Karte auf der Startseite: zeigt, wie viele Rennen frei sind, und sagt, wie man neue bekommt. */
+function raceCard(note) {
+  const left = racesLeft(), open = left > 0, played = !!(newton.race && newton.race.runs), best = (newton.race || {}).best;
   const pic = h("canvas", { width: "220", height: "150", "aria-hidden": "true" });
   const c = pic.getContext("2d");
   c.fillStyle = "#6cbf6a"; c.fillRect(0, 0, 220, 150);
@@ -1702,20 +1717,25 @@ function raceCard() {
   c.save(); c.translate(72, 92); c.scale(1.05, 1.05); drawCar(c, "#ffd94d", "dog", -0.06); c.restore();
   c.save(); c.translate(150, 52); c.scale(1.05, 1.05); drawCar(c, RACE.cats[0].color, RACE.cats[0].fur, 0.05); c.restore();
   if (!open) { c.fillStyle = "rgba(20,28,60,.45)"; c.fillRect(0, 0, 220, 150); }
-  return h("button", { class: "racecard" + (open ? " open" : ""), type: "button",
-      onclick: () => open ? raceView() : ask("Erst ein Probetest", "Mach einen Probetest fertig und gib ihn ab. Dann ist das Autorennen frei. Die Note ist dafür egal.",
-        [{ label: store.get("running", null) ? "Test fortsetzen" : "Probetest starten", kind: "primary", run: () => { const r = store.get("running", null); r ? testView(r) : startTest(); } }, { label: "Später" }]) },
-    h("span", { class: "tag", text: open ? "Freigeschaltet" : "Noch gesperrt" }),
+  const need = `Ein Probetest bringt ${racesWord(RACE.perTest)}. Die Note ist egal.`;
+  const goTest = () => ask(played ? "Alle Rennen gefahren" : "Erst ein Probetest", `Mach einen Probetest fertig und gib ihn ab. Dann darfst du ${RACE.perTest}-mal fahren. Die Note ist dafür egal.`,
+    [{ label: store.get("running", null) ? "Test fortsetzen" : "Probetest starten", kind: "primary", run: () => { const r = store.get("running", null); r ? testView(r) : startTest(); } }, { label: "Später" }]);
+  return h("button", { class: "racecard" + (open ? " open" : ""), type: "button", onclick: () => (open ? raceView() : goTest()) },
+    h("span", { class: "row" },
+      h("span", { class: "tag", text: open ? `Noch ${racesWord(left)} frei` : played ? "Alle Rennen gefahren" : "Noch gesperrt" }),
+      h("span", { class: "pips", role: "img", "aria-label": `${Math.min(left, RACE.perTest)} von ${RACE.perTest} Rennen frei` },
+        Array.from({ length: Math.max(RACE.perTest, left) }, (_, i) => h("i", { class: i < left ? "on" : "" })))),
     h("span", { class: "row" }, pic,
       h("span", { class: "grow" },
-        h("b", { text: open ? "Autorennen" : "Autorennen freischalten" }),
-        h("span", { class: "what", text: open ? "Newton fährt drei Runden gegen drei Katzen. Schaffst du Platz 1?" : "Mach einen Probetest fertig. Dann fährt Newton Rennen gegen drei Katzen. Die Note ist egal." }),
-        open && best ? h("span", { class: "small", text: `Deine beste Zeit: ${fmt(best)} Sekunden` }) : null)),
-    h("span", { class: "go" }, h("b", { text: open ? "Rennen starten →" : "So geht es →" })));
+        h("b", { text: open || played ? "Autorennen" : "Autorennen freischalten" }),
+        h("span", { class: "what", text: note || (open ? `Newton fährt drei Runden gegen drei Katzen. Du darfst noch ${left}-mal fahren.` : played ? "Mach wieder einen Probetest. " + need : "Newton fährt Rennen gegen drei Katzen. " + need) }),
+        best ? h("span", { class: "small", text: `Deine beste Zeit: ${fmt(best)} Sekunden` }) : null)),
+    h("span", { class: "go" }, h("b", { text: open ? "Rennen starten →" : "Zum Probetest →" })));
 }
 
 function raceView() {
   const canvas = h("canvas", { class: "racecanvas", "aria-label": "Autorennen" }), c = canvas.getContext("2d");
+  if (racesLeft() < 1) return home();
   const hudLap = h("b", { text: "Runde 1 von " + RACE.laps }), hudPos = h("b", { text: "Platz 4" }), hudTime = h("span", { text: "0,0 s" });
   const banner = h("div", { class: "racebanner", text: "3" });
   const hint = h("div", { class: "racehint", text: "Finger auflegen und ziehen: lenken. Halten: Gas geben." });
@@ -1744,7 +1764,9 @@ function raceView() {
 
   const place = (car) => 1 + cars.filter((o) => o !== car && (o.done && car.done ? o.done < car.done : o.done ? true : car.done ? false : o.S > car.S)).length;
   function step(dt) {
-    if (countdown > 0) { countdown -= dt; banner.textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : "Los!"; if (countdown > 0) return; setTimeout(() => { if (banner.textContent === "Los!") banner.textContent = ""; }, 700); }
+    if (countdown > 0) { countdown -= dt; banner.textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : "Los!"; if (countdown > 0) return;
+      addRaces(-1);   // ab „Los!“ zählt das Rennen
+      setTimeout(() => { if (banner.textContent === "Los!") banner.textContent = ""; }, 700); }
     time += dt;
     for (const car of cars) {
       const p = track.at(car.S), onGrass = Math.abs(car.d) > half - 16;
@@ -1781,7 +1803,7 @@ function raceView() {
   }
   function finishRace() {
     if (!alive) return;
-    const rank = place(me), secs = Math.round(me.done * 10) / 10, r = Object.assign({ runs: 0, wins: 0 }, newton.race || {});
+    const rank = place(me), secs = Math.round(me.done * 10) / 10, r = Object.assign({ runs: 0, wins: 0 }, newton.race || {}), left = racesLeft();
     const record = !r.best || secs < r.best;
     r.runs++; if (rank === 1) r.wins++; if (record) r.best = secs;
     newton.race = r; saveNewton();
@@ -1792,9 +1814,10 @@ function raceView() {
       coach(rank === 1 ? 4 : rank === 2 ? 2 : 0, rank === 1 ? "Wuff! Die Katzen sehen nur mein Rücklicht." : rank === 2 ? "Knapp! Beim nächsten Mal hab ich sie." : "Die waren schnell. Nochmal?"),
       h("p", {}, h("b", { text: `${fmt(secs)} Sekunden` }), record && r.runs > 1 ? " · neue Bestzeit" : r.best ? ` · Bestzeit ${fmt(r.best)} s` : ""),
       h("p", { class: "muted small", text: order.map((x, i) => `${i + 1}. ${x.name}`).join(" · ") }),
+      h("p", {}, h("b", { text: left ? `Noch ${racesWord(left)} frei.` : "Das war dein letztes Rennen." }), left ? "" : ` Der nächste Probetest bringt wieder ${racesWord(RACE.perTest)}.`),
       h("div", { class: "stack" },
-        h("button", { class: "btn primary block", type: "button", text: "Nochmal fahren", onclick: () => { wrap.remove(); stop(); raceView(); } }),
-        h("button", { class: "btn block", type: "button", text: "Zur Startseite", onclick: () => { wrap.remove(); stop(); home(); } }))), true);
+        left ? h("button", { class: "btn primary block", type: "button", text: "Nochmal fahren", onclick: () => { wrap.remove(); stop(); raceView(); } }) : null,
+        h("button", { class: "btn block" + (left ? "" : " primary"), type: "button", text: "Zur Startseite", onclick: () => { wrap.remove(); stop(); home(); } }))), true);
   }
 
   function draw() {

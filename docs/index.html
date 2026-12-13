@@ -84,6 +84,23 @@ p { margin: 0; }
 .btn.block { width: 100%; }
 .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; gap: 10px; align-items: center; }
+.racecard { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; padding: 14px; border-radius: 14px; background: var(--card); color: var(--ink);
+  border: 2.5px dashed var(--ink); cursor: pointer; }
+.racecard.open { border-style: solid; background: var(--marker); color: var(--on-marker); border-color: var(--on-marker); box-shadow: 4px 4px 0 var(--shadow); }
+.racecard:active { transform: translate(2px, 2px); }
+.racecard .tag { align-self: flex-start; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; }
+.racecard canvas { flex: none; width: 110px; height: 75px; border-radius: 10px; border: 2px solid var(--ink); }
+.racecard .grow { display: flex; flex-direction: column; gap: 6px; }
+.racecard .grow > b { font-family: var(--display); font-size: 20px; }
+.racecard .what { font-size: 15px; }
+.racecard .go { font-size: 16px; border-top: 1.5px solid currentColor; padding-top: 10px; }
+.racestage { position: fixed; inset: 0; z-index: 8; background: #6cbf6a; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.racecanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.racehud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: rgba(20, 28, 60, .82); color: #fff; font-size: 15px; }
+.racehud .btn { min-height: 36px; padding: 4px 12px; background: #fff; color: #17245a; border-color: #17245a; }
+.racehud span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.racebanner { position: absolute; left: 0; right: 0; top: 26%; text-align: center; font-family: var(--display); font-weight: 800; font-size: 84px; color: #fff; text-shadow: 0 4px 0 #17245a, 0 0 18px rgba(0, 0, 0, .35); pointer-events: none; }
+.racehint { position: absolute; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); margin: 0 auto; max-width: 320px; text-align: center; background: rgba(20, 28, 60, .82); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 15px; pointer-events: none; }
 .wardrobe { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; padding: 14px; border-radius: 14px; background: var(--card); color: var(--ink);
   border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); cursor: pointer; }
 .wardrobe:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
@@ -1398,6 +1415,7 @@ function home() {
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
     homeCoach,
     testPicker(home),
+    raceCard(),
     wardrobeCard(),
     h("div", { class: "card" },
       h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${fmt(catalog.totalPoints)} Punkte · ${slotsOf().length} Aufgaben` })),
@@ -1601,6 +1619,7 @@ function resultView(at, fromHistory, fresh) {
         "Solide. Schau dir die Fehler an, dann geht noch mehr.", "Geschafft, aber knapp. Die Fehler üben wir gemeinsam.",
         "Schnüff. Das war noch nichts. Wir üben die Themen einzeln, dann klappt es."][g[0] - 1], "",
         h("span", { class: "mark", text: tallyText(at.items.length - wrong, at.items.length) })),
+      !fromHistory ? raceCard() : null,
       fresh && fresh.length ? h("div", { class: "unlock" }, h("b", { text: "Neu für Newton: " + fresh.map((i) => i.name).join(", ") }),
         h("button", { class: "btn primary", type: "button", text: "Zum Kleiderschrank", onclick: closetView })) : null,
       h("div", { class: "card" }, h("h3", { text: "Notenschlüssel" }),
@@ -1612,6 +1631,208 @@ function resultView(at, fromHistory, fresh) {
           h("summary", {}, h("span", { class: "slot", text: q.slot }), h("span", { class: "grow", text: q.prompt.length > 60 ? q.prompt.slice(0, 58) + " …" : q.prompt }), h("span", { class: "pts", text: `${fmt(it.earned)} / ${fmt(q.points)}` })),
           h("div", { class: "body" }, h("p", { text: q.prompt }), review(q, it.answer))); })),
       h("button", { class: "btn primary block", type: "button", text: "Zur Startseite", onclick: home })));
+}
+
+/* ---------- Autorennen: Newton gegen drei Katzen ----------
+   Freigeschaltet, sobald ein Probetest abgegeben wurde. Die Strecke ist ein Oval, die Kamera fährt mit:
+   Newtons Auto zeigt immer nach oben. Finger auflegen und ziehen lenkt, halten gibt Gas.
+   Alle Stellschrauben stehen in RACE. */
+const RACE = {
+  laps: 3, straight: 1100, radius: 320, width: 230,          // Strecke (Einheiten der Spielwelt)
+  normal: 330, boost: 480, accel: 170, brake: 240,           // Tempo ohne und mit Halten, Anfahren und Ausrollen
+  steer: 380, drift: 4.2, driftFrom: 385, slip: 0.4, inside: 0.5,     // Lenken; in Kurven trägt es schnelle Autos nach außen; Vorteil der Innenbahn (0 bis 1)
+  grass: 165,                                                // Tempo im Gras
+  cats: [{ name: "Minka", color: "#e2574c", fur: "#f4a259", speed: 358 }, { name: "Felix", color: "#3f88c5", fur: "#8d99ae", speed: 372 },
+    { name: "Luna", color: "#7b5ea7", fur: "#2b2d42", speed: 386 }]
+};
+const raceOpen = () => [LEGACY_TEST, ...storedTests()].some((id) => store.get("attempts", [], id).length > 0);
+
+/* Strecke: Mittellinie als geschlossene Bahn, s = Weg entlang der Bahn, d = Abstand nach rechts. */
+const track = (() => {
+  const L = RACE.straight, R = RACE.radius, arc = Math.PI * R, P = 2 * L + 2 * arc;
+  const at = (s) => {
+    s = (((s + L * 0.45) % P) + P) % P;   // Start und Ziel liegen mitten auf der Geraden
+    if (s < L) return { x: 0, y: -s, a: -Math.PI / 2, curve: false };
+    if (s < L + arc) { const t = (s - L) / R; return { x: R - R * Math.cos(t), y: -L - R * Math.sin(t), a: -Math.PI / 2 + t, curve: true }; }
+    if (s < 2 * L + arc) return { x: 2 * R, y: -L + (s - L - arc), a: Math.PI / 2, curve: false };
+    const t = (s - 2 * L - arc) / R; return { x: R + R * Math.cos(t), y: R * Math.sin(t), a: Math.PI / 2 + t, curve: true };
+  };
+  const point = (s, d) => { const p = at(s); return { x: p.x - Math.sin(p.a) * d, y: p.y + Math.cos(p.a) * d, a: p.a, curve: p.curve }; };
+  return { L, R, P, at, point };
+})();
+
+/* Zeichnet ein Auto von oben, Fahrtrichtung nach oben. `who` ist "dog" oder die Fellfarbe einer Katze. */
+function drawCar(c, color, who, tilt) {
+  c.save(); c.rotate(tilt || 0);
+  c.fillStyle = "#1d1d28";
+  [[-25, -24], [17, -24], [-25, 12], [17, 12]].forEach(([x, y]) => { c.beginPath(); c.roundRect(x, y, 8, 16, 3); c.fill(); });
+  c.fillStyle = color; c.strokeStyle = "#1b2559"; c.lineWidth = 2.5;
+  c.beginPath(); c.roundRect(-19, -36, 38, 72, 12); c.fill(); c.stroke();
+  c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.roundRect(-13, -30, 26, 10, 5); c.fill();
+  c.fillStyle = "#fff"; c.beginPath(); c.roundRect(-3, -36, 6, 72, 2); c.globalAlpha = .28; c.fill(); c.globalAlpha = 1;
+  c.fillStyle = "#26324f"; c.beginPath(); c.roundRect(-14, -12, 28, 30, 8); c.fill();
+  c.lineWidth = 2; c.strokeStyle = "#3b2a20";
+  if (who === "dog") {
+    c.fillStyle = "#9c5f33";
+    c.beginPath(); c.ellipse(-13, 5, 5.5, 10, 0.35, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(13, 5, 5.5, 10, -0.35, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = "#e9b56b"; c.beginPath(); c.arc(0, 3, 10.5, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = "#fbe6c2"; c.beginPath(); c.ellipse(0, -4, 5.5, 5, 0, 0, 7); c.fill();
+    c.fillStyle = "#2a1c14"; c.beginPath(); c.arc(0, -7, 2.4, 0, 7); c.fill();
+    c.fillStyle = "#9c5f33"; c.beginPath(); c.ellipse(4.5, 5, 4, 3.2, 0, 0, 7); c.fill();
+  } else {
+    c.fillStyle = who;
+    [[-1, 1], [1, -1]].forEach(([sx]) => { c.beginPath(); c.moveTo(sx * 4, 9); c.lineTo(sx * 12, 13); c.lineTo(sx * 10, 2); c.closePath(); c.fill(); c.stroke(); });
+    c.beginPath(); c.arc(0, 2, 10, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = "#f7b7c1"; c.beginPath(); c.arc(0, -6.5, 1.8, 0, 7); c.fill();
+    c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 1;
+    [-1, 1].forEach((sx) => [-2, 2].forEach((dy) => { c.beginPath(); c.moveTo(sx * 3, -5); c.lineTo(sx * 13, -6 + dy); c.stroke(); }));
+  }
+  c.restore();
+}
+
+/* Karte auf der Startseite: gesperrt mit Hinweis, sonst Start des Rennens. */
+function raceCard() {
+  const open = raceOpen(), best = (newton.race || {}).best;
+  const pic = h("canvas", { width: "220", height: "150", "aria-hidden": "true" });
+  const c = pic.getContext("2d");
+  c.fillStyle = "#6cbf6a"; c.fillRect(0, 0, 220, 150);
+  c.fillStyle = "#59606e"; c.fillRect(30, 0, 160, 150);
+  c.strokeStyle = "#fff"; c.lineWidth = 4; c.setLineDash([16, 14]); c.beginPath(); c.moveTo(110, 0); c.lineTo(110, 150); c.stroke(); c.setLineDash([]);
+  c.save(); c.translate(72, 92); c.scale(1.05, 1.05); drawCar(c, "#ffd94d", "dog", -0.06); c.restore();
+  c.save(); c.translate(150, 52); c.scale(1.05, 1.05); drawCar(c, RACE.cats[0].color, RACE.cats[0].fur, 0.05); c.restore();
+  if (!open) { c.fillStyle = "rgba(20,28,60,.45)"; c.fillRect(0, 0, 220, 150); }
+  return h("button", { class: "racecard" + (open ? " open" : ""), type: "button",
+      onclick: () => open ? raceView() : ask("Erst ein Probetest", "Mach einen Probetest fertig und gib ihn ab. Dann ist das Autorennen frei. Die Note ist dafür egal.",
+        [{ label: store.get("running", null) ? "Test fortsetzen" : "Probetest starten", kind: "primary", run: () => { const r = store.get("running", null); r ? testView(r) : startTest(); } }, { label: "Später" }]) },
+    h("span", { class: "tag", text: open ? "Freigeschaltet" : "Noch gesperrt" }),
+    h("span", { class: "row" }, pic,
+      h("span", { class: "grow" },
+        h("b", { text: open ? "Autorennen" : "Autorennen freischalten" }),
+        h("span", { class: "what", text: open ? "Newton fährt drei Runden gegen drei Katzen. Schaffst du Platz 1?" : "Mach einen Probetest fertig. Dann fährt Newton Rennen gegen drei Katzen. Die Note ist egal." }),
+        open && best ? h("span", { class: "small", text: `Deine beste Zeit: ${fmt(best)} Sekunden` }) : null)),
+    h("span", { class: "go" }, h("b", { text: open ? "Rennen starten →" : "So geht es →" })));
+}
+
+function raceView() {
+  const canvas = h("canvas", { class: "racecanvas", "aria-label": "Autorennen" }), c = canvas.getContext("2d");
+  const hudLap = h("b", { text: "Runde 1 von " + RACE.laps }), hudPos = h("b", { text: "Platz 4" }), hudTime = h("span", { text: "0,0 s" });
+  const banner = h("div", { class: "racebanner", text: "3" });
+  const hint = h("div", { class: "racehint", text: "Finger auflegen und ziehen: lenken. Halten: Gas geben." });
+  const stage = h("div", { class: "racestage" }, canvas,
+    h("div", { class: "racehud" }, h("button", { class: "btn", type: "button", text: "✕", "aria-label": "Rennen beenden", onclick: () => { alive = false; home(); } }), hudLap, hudPos, hudTime),
+    banner, hint);
+  let alive = true, W = 0, H = 0, scale = 1;
+  const half = RACE.width / 2, P = track.P, goal = RACE.laps * P;
+  // Startaufstellung: Newton ganz hinten
+  const cars = RACE.cats.map((k, i) => ({ name: k.name, color: k.color, who: k.fur, base: k.speed, S: -70 - i * 95, d: i % 2 ? 55 : -55, v: 0, lane: i % 2 ? 55 : -55, mood: 0, done: 0, tilt: 0 }));
+  const me = { name: "Newton", color: "#ffd94d", who: "dog", S: -70 - 3 * 95, d: 55, v: 0, done: 0, tilt: 0, player: true };
+  cars.push(me);
+  let target = me.d, holding = false, keys = {}, time = 0, countdown = 3.2, over = false, last = 0;
+  const trees = []; for (let i = 0; i < 70; i++) { const s = i * P / 70 + (i * 37 % 50), side = i % 2 ? 1 : -1; trees.push({ s, d: side * (half + 55 + (i * 53 % 120)), r: 16 + (i * 29 % 14) }); }
+
+  const resize = () => { const r = stage.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); scale = Math.min(W / (RACE.width + 110), H / 560); };
+  const aim = (e) => { const r = canvas.getBoundingClientRect(); target = Math.max(-half - 30, Math.min(half + 30, (e.clientX - r.left - W / 2) / scale)); };
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); holding = true; hint.hidden = true; aim(e); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+  canvas.addEventListener("pointermove", (e) => { if (holding) aim(e); });
+  ["pointerup", "pointercancel"].forEach((n) => canvas.addEventListener(n, () => { holding = false; }));
+  const onKey = (e) => { if (!alive) return; const down = e.type === "keydown";
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(e.key)) { keys[e.key] = down; if (down) hint.hidden = true; e.preventDefault(); } };
+  window.addEventListener("keydown", onKey); window.addEventListener("keyup", onKey); window.addEventListener("resize", resize);
+  const stop = () => { alive = false; window.removeEventListener("keydown", onKey); window.removeEventListener("keyup", onKey); window.removeEventListener("resize", resize); };
+
+  const place = (car) => 1 + cars.filter((o) => o !== car && (o.done && car.done ? o.done < car.done : o.done ? true : car.done ? false : o.S > car.S)).length;
+  function step(dt) {
+    if (countdown > 0) { countdown -= dt; banner.textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : "Los!"; if (countdown > 0) return; setTimeout(() => { if (banner.textContent === "Los!") banner.textContent = ""; }, 700); }
+    time += dt;
+    for (const car of cars) {
+      const p = track.at(car.S), onGrass = Math.abs(car.d) > half - 16;
+      let want, dWant;
+      if (car.player) {
+        if (keys.ArrowLeft) target = Math.max(-half - 30, target - 420 * dt);
+        if (keys.ArrowRight) target = Math.min(half + 30, target + 420 * dt);
+        const gas = holding || keys.ArrowUp || keys[" "];
+        want = car.done ? RACE.normal * 0.6 : gas ? RACE.boost : RACE.normal; dWant = target;
+      } else {
+        // Katzen: eigenes Tempo, in Kurven etwas langsamer, weichen dem Auto davor aus
+        car.mood += dt; if (car.mood > 2.5) { car.mood = 0; car.wob = (Math.random() - 0.5) * 26; if (Math.random() < 0.3) car.lane = -50 + Math.random() * 115; }
+        want = (car.done ? RACE.normal * 0.6 : car.base + (car.wob || 0)) * (p.curve ? 0.95 : 1);
+        const ahead = cars.find((o) => o !== car && o.S > car.S && o.S - car.S < 130 && Math.abs(o.d - car.d) < 46);
+        if (ahead) { car.lane = ahead.d > 0 ? ahead.d - 80 : ahead.d + 80; if (ahead.S - car.S < 84) want = Math.min(want, ahead.v * 0.96); }
+        dWant = Math.max(-half + 34, Math.min(half - 34, car.lane));
+      }
+      if (onGrass) want = Math.min(want, RACE.grass);
+      car.v += Math.max(-RACE.brake * dt, Math.min(RACE.accel * dt, want - car.v));
+      const grip = RACE.steer * (car.player ? 1 - RACE.slip * Math.max(0, Math.min(1, (car.v - RACE.driftFrom) / (RACE.boost - RACE.driftFrom))) : 1);   // bei Vollgas lenkt es sich schwerer
+      let dv = Math.max(-grip, Math.min(grip, (dWant - car.d) * 7));
+      if (p.curve && car.player) dv -= Math.max(0, car.v - RACE.driftFrom) * RACE.drift;   // die Kurve geht nach rechts, außen ist links
+      car.d = Math.max(-half - 40, Math.min(half + 40, car.d + dv * dt));
+      car.tilt += (Math.max(-0.3, Math.min(0.3, dv / 900)) - car.tilt) * Math.min(1, dt * 10);
+      car.S += car.v * dt * (p.curve ? track.R / (track.R - car.d * RACE.inside) : 1);
+      if (!car.done && car.S >= goal) car.done = time;
+    }
+    // Rempeln: das hintere Auto wird gebremst und zur Seite geschoben
+    for (const a of cars) for (const b of cars) if (a !== b && b.S > a.S && b.S - a.S < 70 && Math.abs(a.d - b.d) < 38) {
+      a.v = Math.min(a.v, b.v * 0.92); const push = (a.d <= b.d ? -1 : 1) * 90 * dt; a.d += push; b.d -= push * 0.5; }
+    const lap = Math.min(RACE.laps, Math.max(1, Math.floor(me.S / P) + 1));
+    hudLap.textContent = `Runde ${lap} von ${RACE.laps}`; hudPos.textContent = "Platz " + place(me); hudTime.textContent = fmt(Math.round(time * 10) / 10) + " s";
+    if (me.done && !over) { over = true; setTimeout(finishRace, 900); }
+  }
+  function finishRace() {
+    if (!alive) return;
+    const rank = place(me), secs = Math.round(me.done * 10) / 10, r = Object.assign({ runs: 0, wins: 0 }, newton.race || {});
+    const record = !r.best || secs < r.best;
+    r.runs++; if (rank === 1) r.wins++; if (record) r.best = secs;
+    newton.race = r; saveNewton();
+    const order = cars.slice().sort((x, y) => place(x) - place(y));
+    setMood(rank === 1 ? 4 : rank === 2 ? 2 : 0);
+    const wrap = sheet(h("div", {},
+      h("h2", { text: rank === 1 ? "Platz 1! Newton gewinnt." : `Platz ${rank}` }),
+      coach(rank === 1 ? 4 : rank === 2 ? 2 : 0, rank === 1 ? "Wuff! Die Katzen sehen nur mein Rücklicht." : rank === 2 ? "Knapp! Beim nächsten Mal hab ich sie." : "Die waren schnell. Nochmal?"),
+      h("p", {}, h("b", { text: `${fmt(secs)} Sekunden` }), record && r.runs > 1 ? " · neue Bestzeit" : r.best ? ` · Bestzeit ${fmt(r.best)} s` : ""),
+      h("p", { class: "muted small", text: order.map((x, i) => `${i + 1}. ${x.name}`).join(" · ") }),
+      h("div", { class: "stack" },
+        h("button", { class: "btn primary block", type: "button", text: "Nochmal fahren", onclick: () => { wrap.remove(); stop(); raceView(); } }),
+        h("button", { class: "btn block", type: "button", text: "Zur Startseite", onclick: () => { wrap.remove(); stop(); home(); } }))), true);
+  }
+
+  function draw() {
+    const cam = track.at(me.S);
+    c.fillStyle = "#6cbf6a"; c.fillRect(0, 0, W, H);
+    c.save(); c.translate(W / 2, H * 0.72); c.scale(scale, scale); c.rotate(-cam.a - Math.PI / 2); c.translate(-cam.x, -cam.y);
+    const path = () => { const L = track.L, R = track.R; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.arc(R, -L, R, Math.PI, 0); c.lineTo(2 * R, 0); c.arc(R, 0, R, 0, Math.PI); c.closePath(); };
+    c.lineJoin = "round";
+    path(); c.strokeStyle = "#f4f4f4"; c.lineWidth = RACE.width + 22; c.stroke();
+    path(); c.strokeStyle = "#d94b3d"; c.lineWidth = RACE.width + 22; c.setLineDash([34, 34]); c.stroke(); c.setLineDash([]);
+    path(); c.strokeStyle = "#59606e"; c.lineWidth = RACE.width; c.stroke();
+    path(); c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 5; c.setLineDash([44, 52]); c.stroke(); c.setLineDash([]);
+    // Start und Ziel
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? "#111" : "#fff"; c.fillRect(-half + i * RACE.width / 10, -track.L * 0.45 - j * 14, RACE.width / 10, 14); }
+    for (const t of trees) { const p = track.point(t.s, t.d); c.fillStyle = "#3f8f4a"; c.beginPath(); c.arc(p.x, p.y, t.r, 0, 7); c.fill(); c.fillStyle = "#57a85e"; c.beginPath(); c.arc(p.x - t.r * 0.25, p.y - t.r * 0.25, t.r * 0.55, 0, 7); c.fill(); }
+    for (const car of cars.slice().sort((a, b) => (a.player ? 1 : 0) - (b.player ? 1 : 0))) {
+      const p = track.point(car.S, car.d); c.save(); c.translate(p.x, p.y); c.rotate(p.a + Math.PI / 2);
+      if (car.player && car.v > RACE.normal + 40) { c.fillStyle = "rgba(255,160,40,.9)"; c.beginPath(); c.moveTo(-9, 36); c.lineTo(0, 36 + (car.v - RACE.normal) * 0.22 + Math.random() * 8); c.lineTo(9, 36); c.fill(); }
+      drawCar(c, car.color, car.who, car.tilt); c.restore();
+    }
+    c.restore();
+    // kleine Karte der Strecke
+    const m = 0.06, mx = 14, my = H - 14 - (track.L + 2 * track.R) * m;
+    c.save(); c.translate(mx + 6, my + (track.L + track.R) * m); c.scale(m, m);
+    c.lineJoin = "round"; path(); c.strokeStyle = "rgba(20,28,60,.75)"; c.lineWidth = 150; c.stroke(); path(); c.strokeStyle = "#cfd3dc"; c.lineWidth = 90; c.stroke();
+    for (const car of cars) { const p = track.at(car.S); c.fillStyle = car.color; c.strokeStyle = "#111"; c.lineWidth = 22; c.beginPath(); c.arc(p.x, p.y, car.player ? 95 : 70, 0, 7); c.fill(); c.stroke(); }
+    c.restore();
+  }
+  function frame(now) {
+    if (!alive || !canvas.isConnected) return stop();
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    step(dt); draw();
+    requestAnimationFrame(frame);
+  }
+  show(stage);
+  resize();
+  raceView.debug = { cars, me, step, draw, set: (o) => { if ("hold" in o) holding = o.hold; if ("target" in o) target = o.target; }, state: () => ({ time, over, countdown }) };
+  requestAnimationFrame((t) => { last = t; frame(t); });
 }
 
 /* ---------- Start ---------- */

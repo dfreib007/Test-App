@@ -84,6 +84,28 @@ p { margin: 0; }
 .btn.block { width: 100%; }
 .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; gap: 10px; align-items: center; }
+.wardrobe { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; padding: 14px; border-radius: 14px; background: var(--card); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); cursor: pointer; }
+.wardrobe:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+.wardrobe .tag { align-self: flex-start; background: var(--marker); color: var(--on-marker); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; }
+.wardrobe .grow { display: flex; flex-direction: column; gap: 6px; }
+.wardrobe .grow > b { font-family: var(--display); font-size: 20px; }
+.wardrobe .what { font-size: 15px; }
+.wardrobe .dog { flex: none; }
+.wardrobe .go { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; border-top: 1.5px solid var(--line); padding-top: 10px; }
+.wardrobe .go b { font-size: 16px; }
+.btn.blink { background: var(--marker); color: var(--on-marker); border-color: var(--on-marker); box-shadow: 0 0 0 4px var(--marker); }
+.calchint { position: absolute; top: 100%; right: 10px; margin-top: 12px; width: min(270px, calc(100vw - 20px)); z-index: 6; background: var(--marker); color: var(--on-marker);
+  border: 2px solid var(--on-marker); border-radius: 14px; padding: 12px 14px; box-shadow: 4px 4px 0 var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.calchint p { margin: 0; }
+.calchint .arrow { position: absolute; top: -34px; right: 26px; font-size: 30px; font-weight: 800; line-height: 1; color: var(--ink); }
+.calchint .btn { align-self: flex-end; min-height: 40px; background: var(--card); color: var(--ink); border-color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn.blink { animation: calcblink 1s ease-in-out infinite; }
+  .calchint .arrow { animation: calcarrow .7s ease-in-out infinite alternate; }
+  @keyframes calcblink { 50% { box-shadow: 0 0 0 9px transparent; background: var(--card); color: var(--ink); } }
+  @keyframes calcarrow { to { transform: translateY(-7px); } }
+}
 .row.wrap { flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
 .stack { display: flex; flex-direction: column; gap: 10px; }
@@ -599,7 +621,7 @@ const ITEMS = [
   { id: "cape", name: "Umhang", to: "zum Umhang", slot: "back", on: "Umhängen" },
   { id: "crown", name: "Krone", to: "zur Krone", slot: "head", on: "Aufsetzen" },
   { id: "party", name: "Partyhut", to: "zum Partyhut", slot: "head", on: "Aufsetzen" },
-  { id: "wave", name: "Pfote geben", to: "zum Pfotegeben", trick: true },
+  { id: "wave", name: "Winken", to: "zum Winken", trick: true },
   { id: "bowtie", name: "Fliege", to: "zur Fliege", slot: "neck", on: "Umbinden" },
   { id: "bark", name: "Bellen", to: "zum Bellen", trick: true },
   { id: "glasses", name: "Brille", to: "zur Brille", slot: "eyes", on: "Aufsetzen" },
@@ -619,7 +641,7 @@ const ITEMS = [
   { id: "medal", name: "Medaille", to: "zur Medaille", slot: "chest", on: "Umhängen" }
 ];
 const HAPPY_TRICKS = ["dance", "salto", "wave", "bark", "roll", "spin"];
-const TRICK_SAYS = { dance: "Tanz, tanz, tanz!", salto: "Hepp! Und noch einer!", wave: "Gib mir fünf!", bark: "WUFF! WUFF! WUFF!", roll: "Ich roooolle!",
+const TRICK_SAYS = { dance: "Tanz, tanz, tanz!", salto: "Hepp! Und noch einer!", wave: "Huhu! Ich winke dir.", bark: "WUFF! WUFF! WUFF!", roll: "Ich roooolle!",
   spin: "Gleich hab ich ihn, meinen Schwanz!", fart: "Ups. Das war der Sessel.", sleep: "Zzz … nur noch fünf Minuten …", face: "Bäääh!" };
 const PARTY_TRICKS = ["dance", "salto", "wave", "bark", "roll", "spin", "face", "fart"];
 let partyDeck = [], lastParty = "";
@@ -649,6 +671,22 @@ function toggleWear(id) {
   saveNewton();
 }
 const goalText = () => { const n = nextItem(); return n ? `Noch ${toNext()} richtige ${toNext() === 1 ? "Antwort" : "Antworten"} bis ${n.to}.` : "Du hast alles für mich freigespielt."; };
+
+/* Kleiderschrank auf der Startseite: zeigt Newton schon mit dem nächsten Stück und wie weit es noch ist. */
+function wardrobeCard() {
+  const next = nextItem(), done = unlockedCount();
+  const preview = next && !next.trick ? newton.wearing.filter(has).filter((w) => ITEMS.find((i) => i.id === w).slot !== next.slot).concat(next.id) : null;
+  return h("button", { class: "wardrobe", type: "button", onclick: closetView },
+    h("span", { class: "tag", text: next ? "Als Nächstes: " + next.name : "Alles freigespielt" }),
+    h("span", { class: "row" },
+      dog(2, 96, { trick: "", wearing: preview || undefined }),
+      h("span", { class: "grow" },
+        h("b", { text: "Newtons Kleiderschrank" }),
+        h("span", { class: "what", text: next ? `Richtige Antworten bringen Newton neue Sachen und Kunststücke. Alle ${PER_ITEM} gibt es etwas Neues.` : "Newton hat alle Sachen und Kunststücke. Zieh ihn an, wie du willst." }),
+        next ? h("span", { class: "meter" }, h("i", { style: `width:${Math.round((newton.correct % PER_ITEM) / PER_ITEM * 100)}%` })) : null,
+        h("span", { class: "small", text: goalText() }))),
+    h("span", { class: "go" }, h("span", { text: `${done} von ${ITEMS.length} freigespielt` }), h("b", { text: "Kleiderschrank öffnen →" })));
+}
 
 function dog(m, size, opts) {
   opts = opts || {};
@@ -1054,7 +1092,19 @@ function calculator() {
     out, h("div", { class: "keys" }, keys.map((k) => h("button", { class: "btn" + (/[÷×−+=]/.test(k) ? " op" : ""), type: "button", text: k, onclick: () => press(k) })))));
 }
 const calcOn = () => settings.calculator && catalog.calculator !== false;
-const calcButton = () => calcOn() ? h("button", { class: "btn", type: "button", text: "Rechner", onclick: calculator }) : null;
+/* Beim ersten Mal blinkt der Rechner-Knopf, und eine Sprechblase mit Pfeil zeigt darauf. */
+function calcButton() {
+  if (!calcOn()) return null;
+  const btn = h("button", { class: "btn", type: "button", text: "Rechner" });
+  if (store.get("calcHint", false)) { btn.onclick = calculator; return btn; }
+  const hint = h("div", { class: "calchint", role: "status" }, h("span", { class: "arrow", "aria-hidden": "true", text: "↑" }),
+    h("p", {}, h("b", { text: "Hier ist dein Rechner." }), " Du darfst ihn bei jeder Aufgabe verwenden."),
+    h("button", { class: "btn", type: "button", text: "Alles klar", onclick: () => seen() }));
+  const seen = () => { store.set("calcHint", true); hint.remove(); btn.classList.remove("blink"); };
+  btn.classList.add("blink");
+  btn.onclick = () => { seen(); calculator(); };
+  return [btn, hint];
+}
 
 /* ---------- Klasse: Anmeldung mit Namen, Lernstand und Ergebnisse in der Datenbank ----------
    Nur aktiv, wenn cloud.json eine Supabase-Adresse enthält. Ohne sie bleibt alles auf dem Gerät. */
@@ -1348,8 +1398,7 @@ function home() {
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
     homeCoach,
     testPicker(home),
-    h("div", { class: "card" }, h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { text: "Newtons Kleiderschrank" }), h("p", { class: "muted small", text: goalText() })),
-      h("button", { class: "btn", type: "button", text: "Öffnen", onclick: closetView }))),
+    wardrobeCard(),
     h("div", { class: "card" },
       h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${fmt(catalog.totalPoints)} Punkte · ${slotsOf().length} Aufgaben` })),
       h("p", { class: "muted small", text: settings.instant ? "Nach jeder Aufgabe siehst du gleich, ob sie stimmt. Danach kannst du sie nicht mehr ändern." : "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),

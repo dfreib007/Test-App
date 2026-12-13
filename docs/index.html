@@ -1282,16 +1282,22 @@ function factTexts(r) {
   if (r.kids > 1 && r.answers > 0) out.push(["class", `Die ${classCode()} hat zusammen schon ${n(r.answers)} Fragen beantwortet.`]);
   return out;
 }
-async function showFact(bubble) {
-  const r = await rpc("class_facts", { p_code: classCode() });
-  if (r.error || !bubble.isConnected) return;
-  let list = factTexts(r);
+/* Liefert einen Fakt, nie denselben zweimal hintereinander. Die Daten werden eine Minute lang wiederverwendet. */
+let factCache = null;
+async function nextFact() {
+  if (!cloudOn()) return null;
+  if (!factCache || Date.now() - factCache.at > 60000) { const r = await rpc("class_facts", { p_code: classCode() }); if (r.error) return null; factCache = { at: Date.now(), list: factTexts(r) }; }
+  let list = factCache.list;
   const last = store.get("fact", null);
   if (list.length > 1) list = list.filter((f) => f[0] !== last);
-  if (!list.length) return;
+  if (!list.length) return null;
   const f = list[Math.floor(Math.random() * list.length)];
   store.set("fact", f[0]);
-  bubble.textContent = f[1] + " Und wie heißt du?";
+  return f[1];
+}
+async function showFact(bubble) {
+  const f = await nextFact();
+  if (f && bubble.isConnected) bubble.textContent = f + " Und wie heißt du?";
 }
 
 /* Anmeldung: Klasse steht fest, das Kind tippt nur seinen Namen. */
@@ -1400,22 +1406,24 @@ function qHead(q, label) {
 function home() {
   const running = store.get("running", null), attempts = store.get("attempts", []);
   const errors = catalog.questions.filter((q) => needsTraining(q.id));
-  const greeting = !Object.keys(progress).length ? "Wuff! Ich bin Newton, dein Coach. Für richtige Antworten kannst du mich anziehen und Tricks machen lassen. Tipp mich mal an."
+  let greeting = !Object.keys(progress).length ? "Wuff! Ich bin Newton, dein Coach. Für richtige Antworten kannst du mich anziehen und Tricks machen lassen. Tipp mich mal an."
       : mood >= 3 ? "Du bist heute richtig gut drauf. Ich komm aus dem Wedeln nicht raus."
       : mood > 0 ? "Läuft gut heute. Noch eine Runde?"
       : mood < -1 ? "Kopf hoch. Wir üben ein Thema nach dem anderen, dann wedel ich wieder."
       : mood < 0 ? "Ein paar Fehler sind normal. Probier es gleich nochmal."
       : "Schön, dass du da bist. Womit fangen wir an?";
   const homeCoach = h("div", {});
-  let calm = null;
+  let calm = null, busy = false;
   const paintCoach = (trick, text) => homeCoach.replaceChildren(h("div", { class: "coach" },
     h("button", { class: "dogbtn", type: "button", "aria-label": "Newton antippen", onclick: () => {
         const tr = randomTrick();
         paintCoach(tr || "hop", tr ? TRICK_SAYS[tr] : "Wuff! Noch kann ich keinen Trick. Hol mir richtige Antworten.");
-        clearTimeout(calm); calm = setTimeout(() => { if (homeCoach.isConnected) paintCoach(); }, 4200); } },
+        busy = true; clearTimeout(calm); calm = setTimeout(() => { busy = false; if (homeCoach.isConnected) paintCoach(); }, 4200); } },
       trick === "hop" ? dog(2, 108, { trick: "" }) : dog(trick ? Math.max(mood, 2) : mood, 108, trick ? { trick } : null)),
     h("div", { class: "bubble" }, h("span", { text: text || greeting }))));
   paintCoach();
+  // Angemeldete Kinder sehen hier jedes Mal einen anderen Fakt aus der Klasse. Ganz am Anfang stellt sich Newton erst vor.
+  if (family && Object.keys(progress).length) nextFact().then((f) => { if (!f || !homeCoach.isConnected) return; greeting = f; if (!busy) paintCoach(); });
   const main = h("main", {},
     h("div", { class: "hero" }, h("p", { class: "muted small", text: (family ? "Hallo " + family.childName + " · " : "") + [catalog.title, catalog.source].filter(Boolean).join(" · ") }),
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),

@@ -519,6 +519,30 @@ const app = document.getElementById("app");
 let tick = null;
 
 function slotsOf() { const seen = []; for (const q of catalog.questions) if (q.slot && !seen.includes(q.slot)) seen.push(q.slot); return seen; }
+/* Ein kürzerer Probetest hat entsprechend weniger Aufgaben: 15 von 60 Minuten heißt ein Viertel der Punkte.
+   Die Auswahl ist zufällig, bleibt aber über die Themen so verteilt wie im ganzen Test. Zusatzaufgaben gibt es nur im ganzen Test. */
+const testShare = (minutes) => Math.min(1, minutes / (catalog.durationMinutes || 60));
+function slotsFor(minutes) {
+  const all = slotsOf(), share = testShare(minutes);
+  if (share >= 1) return all;
+  const info = all.map((slot) => { const q = catalog.questions.find((x) => x.slot === slot); return { slot, topic: q.topic, points: q.points, bonus: !!q.bonus }; }).filter((x) => !x.bonus);
+  const target = info.reduce((s, x) => s + x.points, 0) * share, topics = {};
+  shuffle(info).forEach((x) => { const tp = topics[x.topic] = topics[x.topic] || { want: 0, got: 0, list: [] }; tp.want += x.points * share; tp.list.push(x); });
+  const chosen = new Set(); let sum = 0;
+  while (sum < target - 0.5) {
+    // nächstes Thema: das mit dem größten Rückstand, das noch eine passende Aufgabe hat
+    const open = Object.values(topics).filter((tp) => tp.list.some((x) => sum + x.points <= target + 1)).sort((a, b) => (b.want - b.got) - (a.want - a.got));
+    if (!open.length) break;
+    const tp = open[0], i = tp.list.findIndex((x) => sum + x.points <= target + 1), x = tp.list.splice(i, 1)[0];
+    chosen.add(x.slot); sum += x.points; tp.got += x.points;
+  }
+  return all.filter((slot) => chosen.has(slot));
+}
+/* Umfang des Probetests bei der gewählten Dauer, für die Anzeige auf der Startseite. */
+function testSize(minutes) {
+  const share = testShare(minutes), n = slotsOf().length;
+  return share >= 1 ? `${fmt(catalog.totalPoints)} Punkte · ${n} Aufgaben` : `rund ${Math.round(catalog.totalPoints * share)} Punkte · etwa ${Math.round(n * share)} Aufgaben`;
+}
 function weightOf(id) { const p = progress[id]; return p ? p.weight : 1.5; }
 function pick(pool, excludeId) {
   let list = pool.length > 1 && excludeId ? pool.filter((q) => q.id !== excludeId) : pool;
@@ -1432,7 +1456,7 @@ function home() {
     raceCard(),
     wardrobeCard(),
     h("div", { class: "card" },
-      h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${fmt(catalog.totalPoints)} Punkte · ${slotsOf().length} Aufgaben` })),
+      h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${testSize(settings.minutes)}` })),
       h("p", { class: "muted small", text: settings.instant ? "Nach jeder Aufgabe siehst du gleich, ob sie stimmt. Danach kannst du sie nicht mehr ändern." : "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),
       running ? h("button", { class: "btn primary block", type: "button", text: "Test fortsetzen", onclick: () => testView(running) }) : null,
       h("button", { class: "btn block" + (running ? "" : " primary"), type: "button", text: running ? "Neuen Test starten" : "Probetest starten",
@@ -1467,7 +1491,7 @@ function settingsView() {
         h("button", { class: "chip" + (settings.calculator ? " on" : ""), type: "button", "aria-pressed": String(settings.calculator), text: settings.calculator ? "An" : "Aus", onclick: () => { settings.calculator = !settings.calculator; save(); paint(); } }))),
       h("div", { class: "card" }, h("b", { text: "Rückmeldung im Probetest" }), h("p", { class: "muted small", text: "Beim echten Test gibt es die Lösungen erst nach der Abgabe." }),
         h("div", { class: "chips" }, [[true, "Nach jeder Aufgabe"], [false, "Erst nach der Abgabe"]].map(([v, label]) => h("button", { class: "chip" + (settings.instant === v ? " on" : ""), type: "button", "aria-pressed": String(settings.instant === v), text: label, onclick: () => { settings.instant = v; save(); paint(); } })))),
-      h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }),
+      h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }), h("p", { class: "muted small", text: `Kürzer heißt weniger Aufgaben. Jetzt: ${testSize(settings.minutes)}.` }),
         h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; settings.minutesChosen = true; save(); paint(); } })))),
       h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt, deine Probetests und Newtons Sachen werden gelöscht.", [
         { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["attempts", "running", "mood"].forEach((k) => store.remove(k)); store.set("progress", progress); store.set("newton", newton); store.set("attempts", []); home(); } }, { label: "Zurück" }]) })));
@@ -1514,7 +1538,7 @@ function practice(title, pool, errorsOnly) {
 /* Probetest */
 function startTest() {
   const test = { startedAt: Date.now(), minutes: settings.minutes, instant: settings.instant, idx: 0, timeUp: false,
-    items: slotsOf().map((slot) => makeInstance(pick(catalog.questions.filter((q) => q.slot === slot)))) };
+    items: slotsFor(settings.minutes).map((slot) => makeInstance(pick(catalog.questions.filter((q) => q.slot === slot)))) };
   store.set("running", test);
   testView(test);
 }

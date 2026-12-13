@@ -1346,6 +1346,8 @@ function adminView(children, pin) {
   show(h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Zurück", onclick: startView }), h("span", { class: "title", text: "Admin · Klasse " + classCode() }), miniDog(0, false)),
     h("main", {},
       testPicker(() => adminView(children, pin)),
+      h("div", { class: "card" }, h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { text: "Autorennen testen" }), h("p", { class: "muted small", text: "Beliebig oft, zählt nicht und wird nicht gespeichert." })),
+        h("button", { class: "btn", type: "button", text: "Fahren", onclick: () => raceView({ free: true, back: () => adminView(children, pin) }) }))),
       h("div", { class: "card" }, h("h2", { text: `${kids.length} ${kids.length === 1 ? "Kind" : "Kinder"}` }),
         h("p", { text: `${kids.reduce((s, k) => s + k.answers, 0)} Antworten · ${kids.reduce((s, k) => s + k.wrong, 0)} Fehler · ${((n) => n + (n === 1 ? " Probetest" : " Probetests"))(kids.reduce((s, k) => s + k.tests.length, 0))}` }),
         hardest.length ? [h("h3", { text: "Hier passieren die meisten Fehler" }), ...hardest.map((id) => qLine(id, hard[id]))] : null),
@@ -1733,14 +1735,17 @@ function raceCard(note) {
     h("span", { class: "go" }, h("b", { text: open ? "Rennen starten →" : "Zum Probetest →" })));
 }
 
-function raceView() {
+/* `opts.free`: Testfahrt aus der Admin-Sicht. Kostet kein Rennen und speichert nichts. `opts.back` führt zurück. */
+function raceView(opts) {
+  opts = opts || {};
+  const leave = opts.back || home;
   const canvas = h("canvas", { class: "racecanvas", "aria-label": "Autorennen" }), c = canvas.getContext("2d");
-  if (racesLeft() < 1) return home();
+  if (!opts.free && racesLeft() < 1) return home();
   const hudLap = h("b", { text: "Runde 1 von " + RACE.laps }), hudPos = h("b", { text: "Platz 4" }), hudTime = h("span", { text: "0,0 s" });
   const banner = h("div", { class: "racebanner", text: "3" });
   const hint = h("div", { class: "racehint", text: "Finger auflegen und ziehen: lenken. Halten: Gas geben." });
   const stage = h("div", { class: "racestage" }, canvas,
-    h("div", { class: "racehud" }, h("button", { class: "btn", type: "button", text: "✕", "aria-label": "Rennen beenden", onclick: () => { alive = false; home(); } }), hudLap, hudPos, hudTime),
+    h("div", { class: "racehud" }, h("button", { class: "btn", type: "button", text: "✕", "aria-label": "Rennen beenden", onclick: () => { alive = false; leave(); } }), hudLap, hudPos, hudTime),
     banner, hint);
   let alive = true, W = 0, H = 0, scale = 1;
   const half = RACE.width / 2, P = track.P, goal = RACE.laps * P;
@@ -1765,7 +1770,7 @@ function raceView() {
   const place = (car) => 1 + cars.filter((o) => o !== car && (o.done && car.done ? o.done < car.done : o.done ? true : car.done ? false : o.S > car.S)).length;
   function step(dt) {
     if (countdown > 0) { countdown -= dt; banner.textContent = countdown > 0.2 ? String(Math.ceil(countdown - 0.2)) : "Los!"; if (countdown > 0) return;
-      addRaces(-1);   // ab „Los!“ zählt das Rennen
+      if (!opts.free) addRaces(-1);   // ab „Los!“ zählt das Rennen
       setTimeout(() => { if (banner.textContent === "Los!") banner.textContent = ""; }, 700); }
     time += dt;
     for (const car of cars) {
@@ -1804,20 +1809,20 @@ function raceView() {
   function finishRace() {
     if (!alive) return;
     const rank = place(me), secs = Math.round(me.done * 10) / 10, r = Object.assign({ runs: 0, wins: 0 }, newton.race || {}), left = racesLeft();
-    const record = !r.best || secs < r.best;
-    r.runs++; if (rank === 1) r.wins++; if (record) r.best = secs;
-    newton.race = r; saveNewton();
+    const record = !opts.free && (!r.best || secs < r.best);
+    if (!opts.free) { r.runs++; if (rank === 1) r.wins++; if (record) r.best = secs; newton.race = r; saveNewton(); }
     const order = cars.slice().sort((x, y) => place(x) - place(y));
-    setMood(rank === 1 ? 4 : rank === 2 ? 2 : 0);
+    if (!opts.free) setMood(rank === 1 ? 4 : rank === 2 ? 2 : 0);
     const wrap = sheet(h("div", {},
       h("h2", { text: rank === 1 ? "Platz 1! Newton gewinnt." : `Platz ${rank}` }),
       coach(rank === 1 ? 4 : rank === 2 ? 2 : 0, rank === 1 ? "Wuff! Die Katzen sehen nur mein Rücklicht." : rank === 2 ? "Knapp! Beim nächsten Mal hab ich sie." : "Die waren schnell. Nochmal?"),
-      h("p", {}, h("b", { text: `${fmt(secs)} Sekunden` }), record && r.runs > 1 ? " · neue Bestzeit" : r.best ? ` · Bestzeit ${fmt(r.best)} s` : ""),
+      h("p", {}, h("b", { text: `${fmt(secs)} Sekunden` }), opts.free ? "" : record && r.runs > 1 ? " · neue Bestzeit" : r.best ? ` · Bestzeit ${fmt(r.best)} s` : ""),
       h("p", { class: "muted small", text: order.map((x, i) => `${i + 1}. ${x.name}`).join(" · ") }),
-      h("p", {}, h("b", { text: left ? `Noch ${racesWord(left)} frei.` : "Das war dein letztes Rennen." }), left ? "" : ` Der nächste Probetest bringt wieder ${racesWord(RACE.perTest)}.`),
+      opts.free ? h("p", { class: "muted small", text: "Testfahrt: zählt nicht und wird nicht gespeichert." })
+        : h("p", {}, h("b", { text: left ? `Noch ${racesWord(left)} frei.` : "Das war dein letztes Rennen." }), left ? "" : ` Der nächste Probetest bringt wieder ${racesWord(RACE.perTest)}.`),
       h("div", { class: "stack" },
-        left ? h("button", { class: "btn primary block", type: "button", text: "Nochmal fahren", onclick: () => { wrap.remove(); stop(); raceView(); } }) : null,
-        h("button", { class: "btn block" + (left ? "" : " primary"), type: "button", text: "Zur Startseite", onclick: () => { wrap.remove(); stop(); home(); } }))), true);
+        left || opts.free ? h("button", { class: "btn primary block", type: "button", text: "Nochmal fahren", onclick: () => { wrap.remove(); stop(); raceView(opts); } }) : null,
+        h("button", { class: "btn block" + (left || opts.free ? "" : " primary"), type: "button", text: opts.free ? "Zurück zur Admin-Sicht" : "Zur Startseite", onclick: () => { wrap.remove(); stop(); leave(); } }))), true);
   }
 
   function draw() {

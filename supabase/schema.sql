@@ -233,6 +233,59 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- Fakten für Newtons Begrüßung auf der Anmeldeseite: wer in der Klasse vorne liegt.
+-- Ohne PIN abrufbar, deshalb nur Bestwerte mit Namen, kein vollständiger Lernstand.
+-- Namen in families.facts_exclude (klein geschrieben) zählen nicht mit, z. B. Test-Zugänge:
+--   update public.families set facts_exclude = '{andrea,daniel}' where code = '2B';
+alter table public.families add column if not exists facts_exclude text[] not null default '{}';
+
+create or replace function public.class_facts(p_code text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare fid uuid := _family(p_code); res jsonb;
+begin
+  if fid is null then return jsonb_build_object('error', 'unknown_family'); end if;
+  with kids as (
+    select c.id, c.name, c.state from children c join families f on f.id = c.family_id
+    where c.family_id = fid and not (lower(c.name) = any (f.facts_exclude))
+  ), prog as (
+    select k.id, p.value as v from kids k,
+      lateral jsonb_each(case when jsonb_typeof(k.state->'progress') = 'object' then k.state->'progress' else '{}'::jsonb end) p
+    union all
+    select k.id, p.value from kids k,
+      lateral jsonb_each(case when jsonb_typeof(k.state->'tests') = 'object' then k.state->'tests' else '{}'::jsonb end) t,
+      lateral jsonb_each(case when jsonb_typeof(t.value->'progress') = 'object' then t.value->'progress' else '{}'::jsonb end) p
+  ), per as (
+    select k.id, k.name, coalesce(sum((g.v->>'attempts')::int), 0) as answers, coalesce(sum((g.v->>'correctCount')::int), 0) as right_n,
+      count(g.v) as questions, count(*) filter (where (g.v->>'streak')::int > 0) as mastered
+    from kids k left join prog g on g.id = k.id group by k.id, k.name
+  ), tst as (
+    select k.id, count(a.id) as tests, coalesce(sum(a.counted), 0) as points,
+      coalesce(round(max(a.counted / nullif(a.max_points, 0)) * 100), 0) as best,
+      count(a.id) filter (where a.taken_at > now() - interval '7 days') as week
+    from kids k left join attempts a on a.child_id = k.id group by k.id
+  ), m as (
+    select 'answers' as k, name, answers::numeric as n from per
+    union all select 'right', name, right_n from per
+    union all select 'questions', name, questions from per
+    union all select 'mastered', name, mastered from per
+    union all select 'tests', p.name, t.tests from per p join tst t using (id)
+    union all select 'points', p.name, t.points from per p join tst t using (id)
+    union all select 'best', p.name, t.best from per p join tst t using (id)
+    union all select 'week', p.name, t.week from per p join tst t using (id)
+  ), top as (select k, max(n) as mx from m group by k having max(n) > 0)
+  select jsonb_build_object(
+    'kids', (select count(*) from per),
+    'answers', (select coalesce(sum(answers), 0) from per),
+    'ranking', coalesce((select jsonb_agg(jsonb_build_object('name', r.name, 'n', r.right_n) order by r.right_n desc, r.name)
+      from (select name, right_n from per where right_n > 0 order by right_n desc, name limit 3) r), '[]'::jsonb),
+    'facts', coalesce((select jsonb_agg(jsonb_build_object('k', top.k, 'n', top.mx,
+      'names', (select jsonb_agg(m.name order by m.name) from m where m.k = top.k and m.n = top.mx)) order by top.k) from top), '[]'::jsonb))
+  into res;
+  return res;
+exception when others then
+  return jsonb_build_object('kids', 0, 'answers', 0, 'ranking', '[]'::jsonb, 'facts', '[]'::jsonb);
+end $$;
+
 -- Rechte: Alles sperren, dann nur die Funktionen freigeben, die die Web-App braucht.
 -- Klassen anlegen, Namenslisten lesen und Klassen löschen geht von außen nicht.
 revoke all on all functions in schema public from public;
@@ -240,7 +293,7 @@ do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     revoke all on function public._clean_code(text), public._family(text), public._child(text, uuid), public._check_pin(text, text),
       public.create_family(text), public.family_children(text), public.add_child(text, text), public.delete_family(text, text) from anon, authenticated;
-    grant execute on function public.login(text, text), public.grade_ticket(text, uuid),
+    grant execute on function public.login(text, text), public.grade_ticket(text, uuid), public.class_facts(text),
       public.load_state(text, uuid), public.save_state(text, uuid, jsonb), public.add_attempt(text, uuid, jsonb),
       public.parent_overview(text, text), public.remove_child(text, text, uuid) to anon, authenticated;
   end if;

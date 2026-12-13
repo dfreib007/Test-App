@@ -1190,16 +1190,51 @@ function poweredBy() {
 }
 const startView = () => (cloudOn() && !family ? loginView() : home());
 
+/* Newtons Fakt auf der Anmeldeseite: wer in der Klasse gerade vorne liegt. Jedes Mal ein anderer. */
+function factTexts(r) {
+  const out = [], n = (v) => fmt(Number(v));
+  const names = (list) => (list.length === 1 ? list[0] : list.slice(0, -1).join(", ") + " und " + list[list.length - 1]);
+  const T = {
+    answers: (w, hat, v) => `${w} ${hat} bisher am meisten geübt: ${v} Antworten.`,
+    right: (w, hat, v) => `${w} ${hat} die meisten richtigen Antworten: ${v}.`,
+    questions: (w, hat, v) => `${w} ${hat} schon ${v} verschiedene Fragen geübt. Das ist Klassenrekord.`,
+    mastered: (w, hat, v, many) => `${w} ${many ? "können" : "kann"} schon ${v} Fragen sicher. Mehr als alle anderen.`,
+    tests: (w, hat, v) => `${w} ${hat} die meisten Probetests gemacht: ${v}.`,
+    points: (w, hat, v) => `${w} ${hat} in den Probetests die meisten Punkte gesammelt: ${v}.`,
+    best: (w, hat, v) => `Der beste Probetest bisher: ${w} mit ${v} %.`,
+    week: (w, hat, v, many, raw) => `${w} ${many ? "waren" : "war"} diese Woche am fleißigsten: ${v} ${raw === 1 ? "Probetest" : "Probetests"}.`
+  };
+  (r.facts || []).forEach((f) => { const who = (f.names || []).map(String);
+    if (T[f.k] && who.length >= 1 && who.length <= 3 && f.n > 0) out.push([f.k, T[f.k](names(who), who.length > 1 ? "haben" : "hat", n(f.n), who.length > 1, Number(f.n))]); });
+  const rank = r.ranking || [];
+  if (rank.length >= 2) out.push(["ranking", "Die Rangliste nach richtigen Antworten: " + rank.map((x, i) => `${i + 1}. ${x.name} (${n(x.n)})`).join(", ") + "."]);
+  if (r.kids > 1 && r.answers > 0) out.push(["class", `Die ${classCode()} hat zusammen schon ${n(r.answers)} Fragen beantwortet.`]);
+  return out;
+}
+async function showFact(bubble) {
+  const r = await rpc("class_facts", { p_code: classCode() });
+  if (r.error || !bubble.isConnected) return;
+  let list = factTexts(r);
+  const last = store.get("fact", null);
+  if (list.length > 1) list = list.filter((f) => f[0] !== last);
+  if (!list.length) return;
+  const f = list[Math.floor(Math.random() * list.length)];
+  store.set("fact", f[0]);
+  bubble.textContent = f[1] + " Und wie heißt du?";
+}
+
 /* Anmeldung: Klasse steht fest, das Kind tippt nur seinen Namen. */
 function loginView() {
   const err = h("p", { class: "err", role: "alert" });
   const name = h("input", { type: "text", id: "f-name", autocomplete: "off", autocapitalize: "words", maxlength: "30", placeholder: "Dein Vorname" });
   const btn = h("button", { class: "btn primary block", type: "submit", text: "OK" });
   const offlineBtn = h("button", { class: "btn quiet block", type: "button", text: "Ohne Anmeldung üben", hidden: true, onclick: home });
+  const hello = coach(1, "Hallo! Wie heißt du?");
+  showFact(hello.querySelector(".bubble span"));
   show(h("main", {},
     h("div", { class: "hero" }, h("p", { class: "muted small", text: [catalog.title, catalog.source].filter(Boolean).join(" · ") }),
       h("h1", {}, "Klasse ", h("span", { class: "hl", text: classCode() }))),
-    coach(1, "Hallo! Wie heißt du?"),
+    hello,
     h("form", { class: "card stack", onsubmit: async (e) => {
         e.preventDefault(); err.textContent = ""; btn.disabled = true;
         const r = await rpc("login", { p_code: classCode(), p_name: name.value });

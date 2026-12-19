@@ -541,8 +541,17 @@ function slotsFor(minutes) {
   if (share >= 1) return all;
   const info = all.map((slot) => { const q = catalog.questions.find((x) => x.slot === slot); return { slot, topic: q.topic, points: q.points, bonus: !!q.bonus }; }).filter((x) => !x.bonus);
   const target = info.reduce((s, x) => s + x.points, 0) * share, topics = {};
-  shuffle(info).forEach((x) => { const tp = topics[x.topic] = topics[x.topic] || { want: 0, got: 0, list: [] }; tp.want += x.points * share; tp.list.push(x); });
+  // Reihenfolge je Thema: Aufgaben mit einem Fehler von früher zuerst, dann solche mit neuen Fragen, mit Zufall dazwischen.
+  const rank = (slot) => { const g = variantsOf(slot); return Math.pow(Math.random(), 1 / (g.wrong.length ? 4 : g.fresh.length ? 2 : 1)); };
+  info.map((x) => [rank(x.slot), x]).sort((a, b) => b[0] - a[0]).map((p) => p[1]).forEach((x) => { const tp = topics[x.topic] = topics[x.topic] || { want: 0, got: 0, list: [] }; tp.want += x.points * share; tp.list.push(x); });
   const chosen = new Set(); let sum = 0;
+  // Zuerst die Aufgaben mit Fehlern von früher, die frischesten voran, bis die Hälfte der Punkte voll ist. Der Rest bleibt nach Themen verteilt.
+  const lastWrong = (slot) => Math.max(0, ...variantsOf(slot).wrong.map((q) => progress[q.id].seen || 0));
+  shuffle(info.filter((x) => variantsOf(x.slot).wrong.length)).sort((a, b) => lastWrong(b.slot) - lastWrong(a.slot)).forEach((x) => {
+    if (sum + x.points > target / 2 + 0.5) return;
+    const tp = topics[x.topic]; tp.list.splice(tp.list.indexOf(x), 1);
+    chosen.add(x.slot); sum += x.points; tp.got += x.points;
+  });
   while (sum < target - 0.5) {
     // nächstes Thema: das mit dem größten Rückstand, das noch eine passende Aufgabe hat
     const open = Object.values(topics).filter((tp) => tp.list.some((x) => sum + x.points <= target + 1)).sort((a, b) => (b.want - b.got) - (a.want - a.got));
@@ -570,11 +579,42 @@ function record(id, correct) {
   p.attempts++;
   if (correct) { p.correctCount++; p.streak++; if (p.streak >= 2) p.weight = 1; }
   else { p.streak = 0; p.weight = Math.min(p.weight + 2, 8); }
+  p.seen = Date.now();
   progress[id] = p;
   store.set("progress", progress);
 }
 const mastered = (id) => !!progress[id] && progress[id].streak > 0;
 const needsTraining = (id) => !!progress[id] && progress[id].weight > 1;
+
+/* Abstufung im Probetest: Jede Frage ist neu (fresh), zuletzt falsch (wrong) oder gekonnt (known).
+   Ein Test besteht bis zur Hälfte aus Fehlern von früher, dazu neue Fragen und rund jede siebte Aufgabe als Wiederholung von Gekonntem.
+   Gibt es von einer Sorte zu wenig, füllen die anderen auf. */
+const stageOf = (id) => (!progress[id] ? "fresh" : progress[id].weight > 1 ? "wrong" : "known");
+function variantsOf(slot) {
+  const g = { wrong: [], fresh: [], known: [] };
+  for (const q of catalog.questions) if (q.slot === slot) g[stageOf(q.id)].push(q);
+  return g;
+}
+function planTest(slots) {
+  const groups = Object.fromEntries(slots.map((slot) => [slot, variantsOf(slot)])), plan = {}, n = slots.length;
+  const seen = (q) => progress[q.id].seen || 0;
+  const newest = (list) => Math.max(...list.map(seen)), oldest = (list) => Math.min(...list.map(seen));
+  const maxWrong = Math.ceil(n * 0.5), maxKnown = n >= 6 ? Math.max(1, Math.round(n * 0.15)) : 0;
+  // Fehler: die frischesten zuerst, also das, was beim letzten Mal danebenging
+  shuffle(slots.filter((slot) => groups[slot].wrong.length)).sort((a, b) => newest(groups[b].wrong) - newest(groups[a].wrong))
+    .slice(0, maxWrong).forEach((slot) => { plan[slot] = "wrong"; });
+  // Wiederholung: was am längsten nicht dran war
+  shuffle(slots.filter((slot) => !plan[slot] && groups[slot].known.length)).sort((a, b) => oldest(groups[a].known) - oldest(groups[b].known))
+    .slice(0, maxKnown).forEach((slot) => { plan[slot] = "known"; });
+  // Der Rest: neue Fragen. Gibt es keine mehr, weitere Fehler, sonst Gekonntes.
+  slots.forEach((slot) => { if (!plan[slot]) plan[slot] = ["fresh", "wrong", "known"].find((k) => groups[slot][k].length); });
+  return slots.map((slot) => {
+    const list = shuffle(groups[slot][plan[slot]]);
+    if (plan[slot] === "wrong") return pick(list);                       // je öfter falsch, desto eher
+    if (plan[slot] === "known") return list.sort((a, b) => seen(a) - seen(b))[0];
+    return list[0];
+  });
+}
 
 /* Reihenfolge der Auswahl mischen, damit man sich nicht die Position merkt. */
 function makeInstance(q) {
@@ -1517,6 +1557,7 @@ function home() {
     h("div", { class: "card" },
       h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${testSize(settings.minutes)}` })),
       h("p", { class: "muted small", text: settings.instant ? "Nach jeder Aufgabe siehst du gleich, ob sie stimmt. Danach kannst du sie nicht mehr ändern." : "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),
+      Object.keys(progress).length ? h("p", { class: "muted small", text: "Mit dabei: deine Fehler von früher, neue Fragen und ab und zu eine, die du schon kannst." }) : null,
       running ? h("button", { class: "btn primary block", type: "button", text: "Test fortsetzen", onclick: () => testView(running) }) : null,
       h("button", { class: "btn block" + (running ? "" : " primary"), type: "button", text: running ? "Neuen Test starten" : "Probetest starten",
         onclick: () => running ? ask("Neuen Test starten?", "Dein angefangener Test geht dabei verloren.", [{ label: "Neuen Test starten", kind: "primary", run: startTest }, { label: "Zurück" }]) : startTest() })),
@@ -1598,7 +1639,7 @@ function practice(title, pool, errorsOnly) {
 /* Probetest */
 function startTest() {
   const test = { startedAt: Date.now(), minutes: settings.minutes, instant: settings.instant, idx: 0, timeUp: false,
-    items: slotsFor(settings.minutes).map((slot) => makeInstance(pick(catalog.questions.filter((q) => q.slot === slot)))) };
+    items: planTest(slotsFor(settings.minutes)).map(makeInstance) };
   store.set("running", test);
   testView(test);
 }

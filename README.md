@@ -37,7 +37,9 @@ swift test
 - `subject` und `level` gehen auch an die automatische Korrektur von Freitext.
 - `calculator: false` blendet den Rechner aus.
 - Lernstand, Probetests und ein laufender Test werden je Test getrennt gespeichert, am Gerät und in der Datenbank. Newton und die Einstellungen gelten für alle Tests.
-- Die Dauer des Probetests kommt aus den Einstellungen (30 bis 75 Minuten), nicht aus dem Katalog.
+- Der Probetest ist abgestuft: bis zur Hälfte Fragen, die zuletzt falsch waren (die frischesten Fehler zuerst), dazu neue Fragen und rund jede siebte Aufgabe als Wiederholung von Gekonntem, und zwar das, was am längsten nicht dran war. Fehlt eine Sorte, füllen die anderen auf. Die Auswahl macht `planTest` in `docs/index.html`.
+- Die Dauer des Probetests kommt aus den Einstellungen (20 bis 75 Minuten). Sie bestimmt die Zahl der Aufgaben: 50 Sekunden je Aufgabe, im Katalog mit `secondsPerQuestion` änderbar. 20 Minuten sind 24 Aufgaben, 30 Minuten einmal alle 36. Längere Tests gehen in weitere Durchgänge mit anderen Varianten.
+- Die Themen kommen in jedem Test und in jedem Durchgang in anderer Reihenfolge, die Aufgaben eines Themas bleiben beisammen. Zusatzaufgaben stehen am Schluss des ersten Durchgangs. Die Aufgaben sind durchnummeriert.
 - `node scripts/check_tests.js` prüft alle Tests: Musterlösung bringt volle Punkte, leere Antwort null, Punktesumme stimmt, jede Frage lässt sich anzeigen.
 
 Der erste Test `physik-test-1` liegt weiter in PhysikCore und wird mit `scripts/sync-web.sh` kopiert. Die Zeichen-Aufgaben (`diagram`) sind auf Schatten, Mond und Bestrahlung zugeschnitten, alle anderen Fragetypen passen für jedes Fach.

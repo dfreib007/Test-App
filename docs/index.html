@@ -527,22 +527,31 @@ const Core = {
 /* ---------- Zustand ---------- */
 let catalog = null, byId = {}, tests = [];
 let progress = store.get("progress", {});
-let settings = Object.assign({ calculator: true, minutes: 15, instant: true }, store.get("settings", {}));
-if (!settings.minutesChosen) settings.minutes = 15;   // Standard war früher 60 Minuten
+let settings = Object.assign({ calculator: true, minutes: 20, instant: true }, store.get("settings", {}));
+if (!settings.minutesChosen || settings.minutes < 20) settings.minutes = 20;   // Standard war früher 60 Minuten, der kürzeste Test 15
 const app = document.getElementById("app");
 let tick = null;
 
 function slotsOf() { const seen = []; for (const q of catalog.questions) if (q.slot && !seen.includes(q.slot)) seen.push(q.slot); return seen; }
-/* Ein kürzerer Probetest hat entsprechend weniger Aufgaben: 15 von 60 Minuten heißt ein Viertel der Punkte.
-   Die Auswahl ist zufällig, bleibt aber über die Themen so verteilt wie im ganzen Test. Zusatzaufgaben gibt es nur im ganzen Test. */
-const testShare = (minutes) => Math.min(1, minutes / (catalog.durationMinutes || 60));
-function slotsFor(minutes) {
-  const all = slotsOf(), share = testShare(minutes);
-  if (share >= 1) return all;
-  const info = all.map((slot) => { const q = catalog.questions.find((x) => x.slot === slot); return { slot, topic: q.topic, points: q.points, bonus: !!q.bonus }; }).filter((x) => !x.bonus);
+/* Umfang des Probetests: Die Dauer bestimmt die Zahl der Aufgaben, gerechnet mit 50 Sekunden je Aufgabe (im Katalog mit secondsPerQuestion änderbar).
+   20 Minuten sind 24 Aufgaben. Reicht ein Durchgang durch alle Aufgaben nicht, folgen weitere Durchgänge mit anderen Varianten.
+   Ein angebrochener Durchgang ist zufällig gewählt, bleibt aber über die Themen so verteilt wie der ganze Test. Zusatzaufgaben gibt es nur im ersten vollen Durchgang. */
+const slotInfo = () => slotsOf().map((slot) => { const q = catalog.questions.find((x) => x.slot === slot); return { slot, topic: q.topic, points: q.points, bonus: !!q.bonus }; });
+const testShare = (minutes) => minutes * 60 / (catalog.secondsPerQuestion || 50) / Math.max(1, slotInfo().filter((x) => !x.bonus).length);
+function partSlots(share) {
+  const all = slotsOf(), info = slotInfo().filter((x) => !x.bonus);
   const target = info.reduce((s, x) => s + x.points, 0) * share, topics = {};
-  shuffle(info).forEach((x) => { const tp = topics[x.topic] = topics[x.topic] || { want: 0, got: 0, list: [] }; tp.want += x.points * share; tp.list.push(x); });
+  // Reihenfolge je Thema: Aufgaben mit einem Fehler von früher zuerst, dann solche mit neuen Fragen, mit Zufall dazwischen.
+  const rank = (slot) => { const g = variantsOf(slot); return Math.pow(Math.random(), 1 / (g.wrong.length ? 4 : g.fresh.length ? 2 : 1)); };
+  info.map((x) => [rank(x.slot), x]).sort((a, b) => b[0] - a[0]).map((p) => p[1]).forEach((x) => { const tp = topics[x.topic] = topics[x.topic] || { want: 0, got: 0, list: [] }; tp.want += x.points * share; tp.list.push(x); });
   const chosen = new Set(); let sum = 0;
+  // Zuerst die Aufgaben mit Fehlern von früher, die frischesten voran, bis die Hälfte der Punkte voll ist. Der Rest bleibt nach Themen verteilt.
+  const lastWrong = (slot) => Math.max(0, ...variantsOf(slot).wrong.map((q) => progress[q.id].seen || 0));
+  shuffle(info.filter((x) => variantsOf(x.slot).wrong.length)).sort((a, b) => lastWrong(b.slot) - lastWrong(a.slot)).forEach((x) => {
+    if (sum + x.points > target / 2 + 0.5) return;
+    const tp = topics[x.topic]; tp.list.splice(tp.list.indexOf(x), 1);
+    chosen.add(x.slot); sum += x.points; tp.got += x.points;
+  });
   while (sum < target - 0.5) {
     // nächstes Thema: das mit dem größten Rückstand, das noch eine passende Aufgabe hat
     const open = Object.values(topics).filter((tp) => tp.list.some((x) => sum + x.points <= target + 1)).sort((a, b) => (b.want - b.got) - (a.want - a.got));
@@ -552,11 +561,22 @@ function slotsFor(minutes) {
   }
   return all.filter((slot) => chosen.has(slot));
 }
+function slotsFor(minutes) {
+  const share = testShare(minutes), rounds = Math.floor(share + 0.01), rest = share - rounds, info = slotInfo(), out = [];
+  // Die Themen kommen in jedem Durchgang in anderer Reihenfolge, die Aufgaben eines Themas bleiben beisammen. Zusatzaufgaben stehen am Schluss.
+  const mixed = (list) => shuffle([...new Set(list.map((x) => x.topic))]).flatMap((topic) => list.filter((x) => x.topic === topic)).map((x) => x.slot);
+  for (let r = 0; r < rounds; r++) out.push(...mixed(info.filter((x) => !x.bonus)), ...(r === 0 ? info.filter((x) => x.bonus).map((x) => x.slot) : []));
+  if (rest > 0.02) { const part = partSlots(rest); out.push(...mixed(info.filter((x) => part.includes(x.slot)))); }
+  return out;
+}
 /* Umfang des Probetests bei der gewählten Dauer, für die Anzeige auf der Startseite. */
 function testSize(minutes) {
-  const share = testShare(minutes), n = slotsOf().length;
-  return share >= 1 ? `${fmt(catalog.totalPoints)} Punkte · ${n} Aufgaben` : `rund ${Math.round(catalog.totalPoints * share)} Punkte · etwa ${Math.round(n * share)} Aufgaben`;
+  const share = testShare(minutes), info = slotInfo(), plain = info.filter((x) => !x.bonus);
+  const n = Math.round(plain.length * share) + (share >= 0.99 ? info.length - plain.length : 0);
+  return `rund ${n} Aufgaben · ${Math.round(plain.reduce((sum, x) => sum + x.points, 0) * share)} Punkte`;
 }
+/* Beschriftung einer Aufgabe: durchgezählt, weil die Themen in jedem Test anders gereiht sind. */
+const taskLabel = (items, it) => String(items.indexOf(it) + 1);
 function weightOf(id) { const p = progress[id]; return p ? p.weight : 1.5; }
 function pick(pool, excludeId) {
   let list = pool.length > 1 && excludeId ? pool.filter((q) => q.id !== excludeId) : pool;
@@ -570,11 +590,49 @@ function record(id, correct) {
   p.attempts++;
   if (correct) { p.correctCount++; p.streak++; if (p.streak >= 2) p.weight = 1; }
   else { p.streak = 0; p.weight = Math.min(p.weight + 2, 8); }
+  p.seen = Date.now();
   progress[id] = p;
   store.set("progress", progress);
 }
 const mastered = (id) => !!progress[id] && progress[id].streak > 0;
 const needsTraining = (id) => !!progress[id] && progress[id].weight > 1;
+
+/* Abstufung im Probetest: Jede Frage ist neu (fresh), zuletzt falsch (wrong) oder gekonnt (known).
+   Ein Test besteht bis zur Hälfte aus Fehlern von früher, dazu neue Fragen und rund jede siebte Aufgabe als Wiederholung von Gekonntem.
+   Gibt es von einer Sorte zu wenig, füllen die anderen auf. */
+const stageOf = (id) => (!progress[id] ? "fresh" : progress[id].weight > 1 ? "wrong" : "known");
+function variantsOf(slot) {
+  const g = { wrong: [], fresh: [], known: [] };
+  for (const q of catalog.questions) if (q.slot === slot) g[stageOf(q.id)].push(q);
+  return g;
+}
+function planTest(slots) {
+  const n = slots.length, chosen = new Array(n).fill(null), used = new Set(), groups = {};
+  slots.forEach((slot) => { groups[slot] = groups[slot] || variantsOf(slot); });
+  const seen = (q) => progress[q.id].seen || 0;
+  const newest = (list) => Math.max(...list.map(seen)), oldest = (list) => Math.min(...list.map(seen));
+  const free = (i, kind) => shuffle(groups[slots[i]][kind].filter((q) => !used.has(q.id)));
+  const draw = (i, kind) => {
+    const list = free(i, kind);
+    if (!list.length) return false;
+    const q = kind === "wrong" ? pick(list) : kind === "known" ? list.sort((a, b) => seen(a) - seen(b))[0] : list[0];   // Fehler: je öfter falsch, desto eher
+    chosen[i] = q; used.add(q.id);
+    return true;
+  };
+  const places = (kind) => shuffle(slots.map((_, i) => i)).filter((i) => !chosen[i] && groups[slots[i]][kind].length);
+  // Fehler: die frischesten zuerst, also das, was beim letzten Mal danebenging
+  let left = Math.ceil(n * 0.5);
+  for (const i of places("wrong").sort((a, b) => newest(groups[slots[b]].wrong) - newest(groups[slots[a]].wrong))) if (left > 0 && draw(i, "wrong")) left--;
+  // Wiederholung: was am längsten nicht dran war
+  left = n >= 6 ? Math.max(1, Math.round(n * 0.15)) : 0;
+  for (const i of places("known").sort((a, b) => oldest(groups[slots[a]].known) - oldest(groups[slots[b]].known))) if (left > 0 && draw(i, "known")) left--;
+  // Der Rest: neue Fragen. Gibt es keine mehr, weitere Fehler, sonst Gekonntes. Sind alle Varianten verbraucht, darf sich eine wiederholen.
+  slots.forEach((slot, i) => {
+    if (chosen[i] || ["fresh", "wrong", "known"].some((kind) => draw(i, kind))) return;
+    chosen[i] = shuffle(catalog.questions.filter((q) => q.slot === slot))[0];
+  });
+  return chosen;
+}
 
 /* Reihenfolge der Auswahl mischen, damit man sich nicht die Position merkt. */
 function makeInstance(q) {
@@ -1517,6 +1575,7 @@ function home() {
     h("div", { class: "card" },
       h("p", {}, h("b", { text: `${settings.minutes} Minuten · ${testSize(settings.minutes)}` })),
       h("p", { class: "muted small", text: settings.instant ? "Nach jeder Aufgabe siehst du gleich, ob sie stimmt. Danach kannst du sie nicht mehr ändern." : "Wie beim echten Test: Die Lösungen siehst du erst nach der Abgabe." }),
+      Object.keys(progress).length ? h("p", { class: "muted small", text: "Mit dabei: deine Fehler von früher, neue Fragen und ab und zu eine, die du schon kannst." }) : null,
       running ? h("button", { class: "btn primary block", type: "button", text: "Test fortsetzen", onclick: () => testView(running) }) : null,
       h("button", { class: "btn block" + (running ? "" : " primary"), type: "button", text: running ? "Neuen Test starten" : "Probetest starten",
         onclick: () => running ? ask("Neuen Test starten?", "Dein angefangener Test geht dabei verloren.", [{ label: "Neuen Test starten", kind: "primary", run: startTest }, { label: "Zurück" }]) : startTest() })),
@@ -1540,7 +1599,7 @@ function home() {
 
 function settingsView() {
   const save = () => store.set("settings", settings);
-  const minutes = [15, 30, 45, 60, 75];
+  const minutes = [20, 30, 45, 60, 75];
   const paint = () => show(
     h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Einstellungen" }), miniDog(mood, true)),
     h("main", {},
@@ -1551,7 +1610,7 @@ function settingsView() {
         h("button", { class: "chip" + (settings.calculator ? " on" : ""), type: "button", "aria-pressed": String(settings.calculator), text: settings.calculator ? "An" : "Aus", onclick: () => { settings.calculator = !settings.calculator; save(); paint(); } }))),
       h("div", { class: "card" }, h("b", { text: "Rückmeldung im Probetest" }), h("p", { class: "muted small", text: "Beim echten Test gibt es die Lösungen erst nach der Abgabe." }),
         h("div", { class: "chips" }, [[true, "Nach jeder Aufgabe"], [false, "Erst nach der Abgabe"]].map(([v, label]) => h("button", { class: "chip" + (settings.instant === v ? " on" : ""), type: "button", "aria-pressed": String(settings.instant === v), text: label, onclick: () => { settings.instant = v; save(); paint(); } })))),
-      h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }), h("p", { class: "muted small", text: `Kürzer heißt weniger Aufgaben. Jetzt: ${testSize(settings.minutes)}.` }),
+      h("div", { class: "card" }, h("b", { text: "Dauer des Probetests" }), h("p", { class: "muted small", text: `Gerechnet mit knapp einer Minute je Aufgabe. Jetzt: ${testSize(settings.minutes)}.` }),
         h("div", { class: "chips" }, minutes.map((m) => h("button", { class: "chip" + (settings.minutes === m ? " on" : ""), type: "button", text: m + " min", onclick: () => { settings.minutes = m; settings.minutesChosen = true; save(); paint(); } })))),
       h("button", { class: "btn danger block", type: "button", text: "Fortschritt zurücksetzen", onclick: () => ask("Alles zurücksetzen?", "Dein Fortschritt, deine Probetests und Newtons Sachen werden gelöscht.", [
         { label: "Ja, alles löschen", kind: "danger", run: () => { progress = {}; mood = 0; newton = { correct: 0, wearing: [] }; ["attempts", "running", "mood"].forEach((k) => store.remove(k)); store.set("progress", progress); store.set("newton", newton); store.set("attempts", []); home(); } }, { label: "Zurück" }]) })));
@@ -1598,7 +1657,7 @@ function practice(title, pool, errorsOnly) {
 /* Probetest */
 function startTest() {
   const test = { startedAt: Date.now(), minutes: settings.minutes, instant: settings.instant, idx: 0, timeUp: false,
-    items: slotsFor(settings.minutes).map((slot) => makeInstance(pick(catalog.questions.filter((q) => q.slot === slot)))) };
+    items: planTest(slotsFor(settings.minutes)).map(makeInstance) };
   store.set("running", test);
   testView(test);
 }
@@ -1622,7 +1681,7 @@ function testView(test) {
   const overview = () => {
     const wrap = sheet(h("div", {}, h("div", { class: "row" }, h("h2", { class: "grow", text: "Übersicht" }), h("button", { class: "btn quiet", type: "button", text: "Schließen", onclick: () => wrap.remove() })),
       h("p", { class: "muted small", text: test.instant ? "Dunkel = beantwortet. Mit Haken = schon geprüft." : "Dunkel = schon beantwortet." }),
-      h("div", { class: "gridnav" }, test.items.map((it, i) => h("button", { class: (Core.answered(byId[it.qid], it.answer) ? "done" : "") + (i === test.idx ? " here" : ""), type: "button", text: byId[it.qid].slot + (it.checked ? " ✓" : ""),
+      h("div", { class: "gridnav" }, test.items.map((it, i) => h("button", { class: (Core.answered(byId[it.qid], it.answer) ? "done" : "") + (i === test.idx ? " here" : ""), type: "button", text: taskLabel(test.items, it) + (it.checked ? " ✓" : ""),
         onclick: () => { wrap.remove(); go(i); } }))),
       h("button", { class: "btn primary block", type: "button", text: "Test abgeben", onclick: () => { wrap.remove(); hand(); } }),
       h("button", { class: "btn danger block", type: "button", text: "Test abbrechen", onclick: () => { wrap.remove(); ask("Test abbrechen?", "Deine Antworten gehen verloren.", [
@@ -1635,7 +1694,7 @@ function testView(test) {
     ov.textContent = `${i + 1}/${test.items.length} ▾`;
     barDog.replaceChildren(miniDog(test.instant ? mood : 0, false));
     const it = test.items[i], q = byId[it.qid], lastOne = i === test.items.length - 1;
-    const head = [qHead(q, "Aufgabe " + q.slot), h("p", { class: "prompt", text: q.prompt })];
+    const head = [qHead(q, "Aufgabe " + taskLabel(test.items, it)), h("p", { class: "prompt", text: q.prompt })];
     const back = (label) => h("button", { class: "btn", type: "button", text: label, "aria-label": "Zurück", disabled: i === 0, onclick: () => go(i - 1) });
     const onward = () => lastOne ? h("button", { class: "btn primary", type: "button", text: "Abgeben", onclick: hand })
                                  : h("button", { class: "btn primary", type: "button", text: "Weiter →", onclick: () => go(i + 1) });
@@ -1682,7 +1741,7 @@ function selfRate(test) {
     show(h("div", { class: "bar" }, h("span", { class: "title", text: "Erklärfragen bewerten" }), miniDog(0, false)),
       h("main", {}, coach(0, "Vergleiche deine Antworten mit der Musterlösung. Sei ehrlich zu dir, nur so siehst du, was du noch üben musst."),
         open.map((it) => { const q = byId[it.qid];
-          return h("div", { class: "card", id: "rate-" + q.id }, qHead(q, "Aufgabe " + q.slot), h("p", { text: q.prompt }), review(q, it.answer),
+          return h("div", { class: "card", id: "rate-" + q.id }, qHead(q, "Aufgabe " + taskLabel(test.items, it)), h("p", { text: q.prompt }), review(q, it.answer),
             judge(q, it.answer, (v) => { it.answer.rating = v; store.set("running", test); const y = window.scrollY; paint(); window.scrollTo(0, y); }, true)); })),
       h("div", { class: "foot" }, h("button", { class: "btn primary", type: "button", disabled: missing > 0, text: missing ? `Noch ${missing} bewerten` : "Zum Ergebnis", onclick: () => finish(test) })));
   };
@@ -1731,7 +1790,7 @@ function resultView(at, fromHistory, fresh) {
       h("h2", { text: wrong ? `${wrong} ${wrong === 1 ? "Aufgabe" : "Aufgaben"} zum Anschauen` : "Alles richtig" }),
       h("div", { class: "stack" }, at.items.filter((it) => byId[it.qid]).map((it) => { const q = byId[it.qid], full = it.earned >= q.points;
         return h("details", { class: "task" + (full ? " full" : ""), open: !full && !fromHistory && wrong <= 6 },
-          h("summary", {}, h("span", { class: "slot", text: q.slot }), h("span", { class: "grow", text: q.prompt.length > 60 ? q.prompt.slice(0, 58) + " …" : q.prompt }), h("span", { class: "pts", text: `${fmt(it.earned)} / ${fmt(q.points)}` })),
+          h("summary", {}, h("span", { class: "slot", text: taskLabel(at.items, it) }), h("span", { class: "grow", text: q.prompt.length > 60 ? q.prompt.slice(0, 58) + " …" : q.prompt }), h("span", { class: "pts", text: `${fmt(it.earned)} / ${fmt(q.points)}` })),
           h("div", { class: "body" }, h("p", { text: q.prompt }), review(q, it.answer))); })),
       h("button", { class: "btn primary block", type: "button", text: "Zur Startseite", onclick: home })));
 }

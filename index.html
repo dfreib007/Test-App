@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Test-App</title>
+  <meta name="description" content="Notizen, die auch offline funktionieren.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Test-App">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="36" height="36">
+      <h1>Test-App</h1>
+    </div>
+    <span id="net" class="pill" role="status"></span>
+  </header>
+
+  <main>
+    <section id="install" class="card install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">App installieren</h2>
+        <p id="install-text">Prüfe, ob dein Browser die Installation anbietet.</p>
+        <ol id="install-steps" hidden></ol>
+      </div>
+      <button id="install-btn" class="primary" hidden>Installieren</button>
+    </section>
+
+    <section class="card" aria-labelledby="notes-title">
+      <h2 id="notes-title">Notizen</h2>
+      <form id="note-form">
+        <input id="note-input" type="text" placeholder="Neue Notiz" autocomplete="off" aria-label="Neue Notiz" required>
+        <button class="primary" type="submit">Hinzufügen</button>
+      </form>
+      <ul id="notes"></ul>
+      <p id="empty" class="muted">Noch keine Notizen. Sie bleiben auf diesem Gerät gespeichert.</p>
+    </section>
+  </main>
+
+  <div id="update" class="toast" role="status" hidden>
+    <span>Neue Version verfügbar.</span>
+    <button id="update-btn">Aktualisieren</button>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

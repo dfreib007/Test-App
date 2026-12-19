@@ -527,14 +527,14 @@ const Core = {
 /* ---------- Zustand ---------- */
 let catalog = null, byId = {}, tests = [];
 let progress = store.get("progress", {});
-let settings = Object.assign({ calculator: true, minutes: 15, instant: true }, store.get("settings", {}));
-if (!settings.minutesChosen) settings.minutes = 15;   // Standard war früher 60 Minuten
+let settings = Object.assign({ calculator: true, minutes: 20, instant: true }, store.get("settings", {}));
+if (!settings.minutesChosen || settings.minutes < 20) settings.minutes = 20;   // Standard war früher 60 Minuten, der kürzeste Test 15
 const app = document.getElementById("app");
 let tick = null;
 
 function slotsOf() { const seen = []; for (const q of catalog.questions) if (q.slot && !seen.includes(q.slot)) seen.push(q.slot); return seen; }
 /* Umfang des Probetests: Die Dauer bestimmt die Zahl der Aufgaben, gerechnet mit 50 Sekunden je Aufgabe (im Katalog mit secondsPerQuestion änderbar).
-   15 Minuten sind 18 Aufgaben. Reicht ein Durchgang durch alle Aufgaben nicht, folgen weitere Durchgänge mit anderen Varianten.
+   20 Minuten sind 24 Aufgaben. Reicht ein Durchgang durch alle Aufgaben nicht, folgen weitere Durchgänge mit anderen Varianten.
    Ein angebrochener Durchgang ist zufällig gewählt, bleibt aber über die Themen so verteilt wie der ganze Test. Zusatzaufgaben gibt es nur im ersten vollen Durchgang. */
 const slotInfo = () => slotsOf().map((slot) => { const q = catalog.questions.find((x) => x.slot === slot); return { slot, topic: q.topic, points: q.points, bonus: !!q.bonus }; });
 const testShare = (minutes) => minutes * 60 / (catalog.secondsPerQuestion || 50) / Math.max(1, slotInfo().filter((x) => !x.bonus).length);
@@ -1599,7 +1599,7 @@ function home() {
 
 function settingsView() {
   const save = () => store.set("settings", settings);
-  const minutes = [15, 30, 45, 60, 75];
+  const minutes = [20, 30, 45, 60, 75];
   const paint = () => show(
     h("div", { class: "bar" }, h("button", { class: "btn", type: "button", text: "← Start", onclick: home }), h("span", { class: "title", text: "Einstellungen" }), miniDog(mood, true)),
     h("main", {},

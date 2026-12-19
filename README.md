@@ -49,3 +49,12 @@ Der erste Test `physik-test-1` liegt weiter in PhysikCore und wird mit `scripts/
 - Katalog geändert? `sh scripts/sync-web.sh` kopiert ihn nach `docs/`.
 - Lokal starten: `python3 -m http.server --directory docs`
 - GitHub Pages: Settings → Pages → „Deploy from a branch“, Ordner `/docs`.
+
+### Installierbar (PWA)
+
+Die Web-App lässt sich am Handy und am Rechner installieren und läuft dann ohne Internet weiter.
+
+- `manifest.webmanifest`: Name, Farben und Icons (`docs/icons/`, Newton auf Gelb).
+- `sw.js`: holt mit Netz immer die aktuelle Fassung und greift nur ohne Netz auf den Speicher zu. Neue Aufgaben sind sofort da. Alle Kataloge aus `tests.json` landen beim ersten Besuch im Speicher.
+- Die Karte „Als App installieren“ steht auf Start und Anmeldung, bis sie installiert oder mit „Später“ weggetippt ist. In den Einstellungen bleibt sie immer. Am iPhone erklärt sie den Weg über „Teilen“.
+- Ohne Netz gehen Üben und Probetest. Anmeldung, Klassen-Sync und die Korrektur von Freitext brauchen Internet.

@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Physik-Probetest</title>
 <meta name="claude:search" content="Übungs-App für einen Physik-Test in der Unterstufe: Probetest mit Countdown, 72 Punkten und Schulnote, dazu Üben nach Thema mit sofortiger Lösung. Aufgaben zu Geschwindigkeit, Auge, Licht und Schatten, Mondphasen, Finsternissen und Jahreszeiten als Rechenaufgaben, Lückentexte, Zuordnungen und Zeichnungen. Ein gezeichneter Hund als Coach freut sich bei richtigen Antworten und wird bei Fehlern traurig; für je drei richtige Antworten schaltet man Kleidung und Tricks für ihn frei, von Kappe und Skateboard bis Salto und Grimasse. Sieht aus wie ein kariertes Schulheft mit Leuchtstift und Rotstift, im Dunkelmodus wie eine Tafel. Quiz, Lernkartei, Testtrainer.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d3a31" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Probetest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +93,11 @@ p { margin: 0; }
 .btn.block { width: 100%; }
 .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; gap: 10px; align-items: center; }
+.installcard { border: 2px solid var(--ink); }
+.installcard .row img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+.installcard ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.installcard .acts { display: flex; gap: 10px; }
+.installcard .acts .btn { flex: 1; }
 .racecard { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; padding: 14px; border-radius: 14px; background: var(--card); color: var(--ink);
   border: 2.5px dashed var(--ink); cursor: pointer; }
 .racecard.open { border-style: solid; background: var(--marker); color: var(--on-marker); border-color: var(--on-marker); box-shadow: 4px 4px 0 var(--shadow); }
@@ -1285,6 +1299,49 @@ function poweredBy() {
 }
 const startView = () => (cloudOn() && !family ? loginView() : home());
 
+/* ---------- Installieren (PWA) ----------
+   Chrome, Edge und Android melden sich mit beforeinstallprompt, dann gibt es einen Knopf.
+   iPhone und iPad kennen das nicht, dort erklärt die Karte den Weg über „Teilen“. */
+let installEvent = null, justInstalled = false;
+const INSTALL_HIDE = "physik.v1.installHide";
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const installHidden = () => { try { return localStorage.getItem(INSTALL_HIDE) === "1"; } catch (e) { return false; } };
+async function runInstall() {
+  if (!installEvent) return;
+  const ev = installEvent; installEvent = null;
+  ev.prompt();
+  try { await ev.userChoice; } catch (e) {}
+  paintInstall();
+}
+/* Füllt alle Installieren-Karten auf der Seite neu. Auf Start und Anmeldung nur, solange es etwas zu tun gibt, in den Einstellungen immer. */
+function paintInstall() {
+  document.querySelectorAll(".installbox").forEach((box) => {
+    const always = box.dataset.always === "1";
+    const mode = isStandalone() || justInstalled ? "done" : installEvent ? "prompt" : isIOS ? "ios" : "menu";
+    if (!always && (mode === "done" || mode === "menu" || installHidden())) return box.replaceChildren();
+    const later = always ? null : h("button", { class: "btn quiet", type: "button", text: "Später", onclick: () => { try { localStorage.setItem(INSTALL_HIDE, "1"); } catch (e) {} paintInstall(); } });
+    const head = (title, text) => h("div", { class: "row" }, h("img", { src: "icons/icon-192.png", alt: "" }),
+      h("div", {}, h("b", { text: title }), h("p", { class: "muted small", text })));
+    box.replaceChildren(h("div", { class: "card installcard" },
+      mode === "done" ? head("App ist installiert", "Du findest den Probetest auf deinem Startbildschirm. Üben geht auch ohne Internet.")
+      : mode === "prompt" ? [head("Als App installieren", "Dann startest du vom Startbildschirm und kannst auch ohne Internet üben."),
+          h("div", { class: "acts" }, h("button", { class: "btn primary", type: "button", text: "Installieren", onclick: runInstall }), later)]
+      : mode === "ios" ? [head("Als App installieren", "Am iPhone und iPad geht das über Safari:"),
+          h("ol", { class: "small" }, h("li", { text: "Tipp auf „Teilen“ (das Viereck mit dem Pfeil)." }), h("li", { text: "Wähl „Zum Home-Bildschirm“." }), h("li", { text: "Tipp auf „Hinzufügen“." })),
+          later ? h("div", { class: "acts" }, later) : null]
+      : head("Als App installieren", "Öffne das Menü deines Browsers und wähl „App installieren“ oder „Zum Startbildschirm hinzufügen“.")));
+  });
+}
+function installCard(always) {
+  const box = h("div", { class: "installbox", "data-always": always ? "1" : "0" });
+  queueMicrotask(paintInstall); setTimeout(paintInstall, 0);
+  return box;
+}
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; paintInstall(); });
+window.addEventListener("appinstalled", () => { installEvent = null; justInstalled = true; paintInstall(); });
+if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+
 /* Newtons Fakt auf der Anmeldeseite: wer in der Klasse gerade vorne liegt. Jedes Mal ein anderer. */
 function factTexts(r) {
   const out = [], n = (v) => fmt(Number(v));
@@ -1345,6 +1402,7 @@ function loginView() {
       h("div", { class: "field" }, h("label", { for: "f-name", text: "Dein Name" }), name),
       h("p", { class: "muted small", text: "Nimm immer denselben Namen. Gibt es deinen Vornamen zweimal in der Klasse, häng den ersten Buchstaben vom Nachnamen an." }),
       err, btn, offlineBtn),
+    installCard(false),
     h("button", { class: "btn quiet block", type: "button", text: "Admin", onclick: adminGate }),
     poweredBy()));
 }
@@ -1452,6 +1510,7 @@ function home() {
     h("div", { class: "hero" }, h("p", { class: "muted small", text: (family ? "Hallo " + family.childName + " · " : "") + [catalog.title, catalog.source].filter(Boolean).join(" · ") }),
       h("h1", {}, "Bereit für den ", h("span", { class: "hl", text: "Probetest" }), "?")),
     homeCoach,
+    installCard(false),
     testPicker(home),
     raceCard(),
     wardrobeCard(),
@@ -1487,6 +1546,7 @@ function settingsView() {
     h("main", {},
       coach(mood, "Hier stellst du ein, wie wir üben."),
       familyCard(),
+      installCard(true),
       catalog.calculator === false ? null : h("div", { class: "card" }, h("div", { class: "switch" }, h("div", {}, h("b", { text: "Rechner" }), h("p", { class: "muted small", text: "Beim echten Test ist ein Taschenrechner erlaubt." })),
         h("button", { class: "chip" + (settings.calculator ? " on" : ""), type: "button", "aria-pressed": String(settings.calculator), text: settings.calculator ? "An" : "Aus", onclick: () => { settings.calculator = !settings.calculator; save(); paint(); } }))),
       h("div", { class: "card" }, h("b", { text: "Rückmeldung im Probetest" }), h("p", { class: "muted small", text: "Beim echten Test gibt es die Lösungen erst nach der Abgabe." }),

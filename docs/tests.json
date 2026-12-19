@@ -1,0 +1,14 @@
+{
+  "default": "physik-test-1",
+  "tests": [
+    {
+      "id": "physik-test-1",
+      "subject": "Physik",
+      "title": "1. Physik-Test",
+      "source": "Physik heute 2",
+      "level": "12 Jahre, 2. Klasse Gymnasium",
+      "calculator": true,
+      "file": "questions.json"
+    }
+  ]
+}

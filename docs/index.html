@@ -563,8 +563,10 @@ function partSlots(share) {
 }
 function slotsFor(minutes) {
   const share = testShare(minutes), rounds = Math.floor(share + 0.01), rest = share - rounds, info = slotInfo(), out = [];
-  for (let r = 0; r < rounds; r++) out.push(...info.filter((x) => r === 0 || !x.bonus).map((x) => x.slot));
-  if (rest > 0.02) out.push(...partSlots(rest));
+  // Die Themen kommen in jedem Durchgang in anderer Reihenfolge, die Aufgaben eines Themas bleiben beisammen. Zusatzaufgaben stehen am Schluss.
+  const mixed = (list) => shuffle([...new Set(list.map((x) => x.topic))]).flatMap((topic) => list.filter((x) => x.topic === topic)).map((x) => x.slot);
+  for (let r = 0; r < rounds; r++) out.push(...mixed(info.filter((x) => !x.bonus)), ...(r === 0 ? info.filter((x) => x.bonus).map((x) => x.slot) : []));
+  if (rest > 0.02) { const part = partSlots(rest); out.push(...mixed(info.filter((x) => part.includes(x.slot)))); }
   return out;
 }
 /* Umfang des Probetests bei der gewählten Dauer, für die Anzeige auf der Startseite. */
@@ -573,11 +575,8 @@ function testSize(minutes) {
   const n = Math.round(plain.length * share) + (share >= 0.99 ? info.length - plain.length : 0);
   return `rund ${n} Aufgaben · ${Math.round(plain.reduce((sum, x) => sum + x.points, 0) * share)} Punkte`;
 }
-/* Beschriftung einer Aufgabe: die Nummer wie am echten Test. Kommt eine Aufgabe in mehreren Varianten vor, wird durchgezählt. */
-function taskLabel(items, it) {
-  const slots = items.map((x) => (byId[x.qid] || {}).slot);
-  return new Set(slots).size === slots.length ? byId[it.qid].slot : String(items.indexOf(it) + 1);
-}
+/* Beschriftung einer Aufgabe: durchgezählt, weil die Themen in jedem Test anders gereiht sind. */
+const taskLabel = (items, it) => String(items.indexOf(it) + 1);
 function weightOf(id) { const p = progress[id]; return p ? p.weight : 1.5; }
 function pick(pool, excludeId) {
   let list = pool.length > 1 && excludeId ? pool.filter((q) => q.id !== excludeId) : pool;

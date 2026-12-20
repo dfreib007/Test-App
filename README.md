@@ -21,6 +21,7 @@ swift test
 - `cloze`: Lücken im `text` sind `{}`, `blanks` enthält je Lücke die akzeptierten Wörter
 - `diagram`: Bei `shadow` und `moon` steht nur die Zeichnung im JSON. Die Lösung rechnet der Core aus.
 - `bonus: true`: zählt zusätzlich zu den 72 Punkten
+- `viz`: Bild zur Lösung, erscheint erst mit der Lösung. Werte: `eye`, `nautilus`, `accommodation`, `see`, `lighting`, `lightyear`, `lightdelay`, `shadows`, `shadowsize`, `moonphases`, `lunar`, `solar`, `newmoon`, `eclipses`, `partial`, `seasons`, `paper`. Rechenaufgaben brauchen kein `viz`: Strecke, Zeit und Tempo, Hin-und-zurück, Umrechnen und Mittelwert erkennt die Web-App an der `explanation` (Form `v = s : t = 36 km : 2 h = 18 km/h`). Die Szenen stehen in `docs/index.html` unter „Bilder zur Lösung“.
 
 `Catalog.validate()` prüft den Katalog (Punktesumme, IDs, Einheiten, Wortbox). Der Test `testBundledCatalogIsValid` schlägt an, wenn etwas nicht passt.
 

@@ -1509,7 +1509,8 @@
         "Sehnerv",
         "Hornhaut"
       ],
-      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge.",
+      "viz": "eye"
     },
     {
       "id": "eye-2a-2",
@@ -1538,7 +1539,8 @@
           "Sehnerven"
         ]
       ],
-      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge.",
+      "viz": "eye"
     },
     {
       "id": "eye-2a-v1",
@@ -1573,7 +1575,8 @@
         "Netzhaut",
         "Pupille"
       ],
-      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge.",
+      "viz": "eye"
     },
     {
       "id": "eye-2a-v2",
@@ -1608,7 +1611,8 @@
         "Sehnerv",
         "Linse"
       ],
-      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge.",
+      "viz": "eye"
     },
     {
       "id": "eye-2a-v3",
@@ -1636,7 +1640,8 @@
           "Sehnerv"
         ]
       ],
-      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge.",
+      "viz": "eye"
     },
     {
       "id": "eye-2a-v4",
@@ -1664,7 +1669,8 @@
           "Pupille"
         ]
       ],
-      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge.",
+      "viz": "eye"
     },
     {
       "id": "eye-2a-v5",
@@ -1700,7 +1706,8 @@
         "Hornhaut",
         "Pupille"
       ],
-      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge."
+      "explanation": "Hornhaut → Pupille → Linse → Netzhaut → Sehnerv: Das ist der Weg des Lichts durch das Auge.",
+      "viz": "eye"
     },
     {
       "id": "eye-2b-1",
@@ -1714,7 +1721,8 @@
         "keine Linse, nur ein Loch",
         "sieht unscharf",
         "kann nicht scharfstellen"
-      ]
+      ],
+      "viz": "nautilus"
     },
     {
       "id": "eye-2b-v1",
@@ -1730,7 +1738,8 @@
         "Im Wasser kann man nicht scharf sehen."
       ],
       "correctIndex": 1,
-      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen."
+      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen.",
+      "viz": "nautilus"
     },
     {
       "id": "eye-2b-v2",
@@ -1757,7 +1766,8 @@
           "correct": true
         }
       ],
-      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen."
+      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen.",
+      "viz": "nautilus"
     },
     {
       "id": "eye-2b-v3",
@@ -1771,7 +1781,8 @@
         "Nautilus: keine Linse, nur ein Loch",
         "kann nicht scharfstellen",
         "Mensch: Linse stellt scharf"
-      ]
+      ],
+      "viz": "nautilus"
     },
     {
       "id": "eye-2b-v4",
@@ -1803,7 +1814,8 @@
         "Lochkamera",
         "Netzhaut"
       ],
-      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen."
+      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen.",
+      "viz": "nautilus"
     },
     {
       "id": "eye-2b-v5",
@@ -1842,7 +1854,8 @@
           "category": "Mensch"
         }
       ],
-      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen."
+      "explanation": "Der Nautilus hat keine Linse, sondern nur ein Loch, wie eine Lochkamera. Deshalb sieht er unscharf und kann nicht scharfstellen.",
+      "viz": "nautilus"
     },
     {
       "id": "eye-2c-1",
@@ -1856,7 +1869,8 @@
         "Scharfstellen",
         "Linse ändert ihre Krümmung",
         "Ringmuskeln"
-      ]
+      ],
+      "viz": "accommodation"
     },
     {
       "id": "eye-2c-2",
@@ -1872,7 +1886,8 @@
         "Das Bild auf der Netzhaut wird umgedreht."
       ],
       "correctIndex": 1,
-      "explanation": "Bei der Akkommodation ändern Ringmuskeln die Krümmung der Linse. So stellt das Auge scharf."
+      "explanation": "Bei der Akkommodation ändern Ringmuskeln die Krümmung der Linse. So stellt das Auge scharf.",
+      "viz": "accommodation"
     },
     {
       "id": "eye-2c-v1",
@@ -1888,7 +1903,8 @@
         "Der Sehnerv dreht das Bild um."
       ],
       "correctIndex": 1,
-      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf."
+      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf.",
+      "viz": "accommodation"
     },
     {
       "id": "eye-2c-v2",
@@ -1916,7 +1932,8 @@
         "Ringmuskeln",
         "Sehnerv"
       ],
-      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf."
+      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf.",
+      "viz": "accommodation"
     },
     {
       "id": "eye-2c-v3",
@@ -1939,7 +1956,8 @@
           "correct": true
         }
       ],
-      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf."
+      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf.",
+      "viz": "accommodation"
     },
     {
       "id": "eye-2c-v4",
@@ -1952,7 +1970,8 @@
       "keywords": [
         "Ringmuskeln ändern die Krümmung der Linse",
         "Akkommodation"
-      ]
+      ],
+      "viz": "accommodation"
     },
     {
       "id": "eye-2c-v5",
@@ -1968,7 +1987,8 @@
         "Astronomie"
       ],
       "correctIndex": 0,
-      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf."
+      "explanation": "Bei der Akkommodation ändern Ringmuskeln (Ziliarmuskeln) die Krümmung der Linse. So stellt das Auge scharf.",
+      "viz": "accommodation"
     },
     {
       "id": "light-3a-1",
@@ -2619,7 +2639,8 @@
         "Licht kommt vom Gegenstand ins Auge",
         "Augen offen",
         "kein Hindernis dazwischen"
-      ]
+      ],
+      "viz": "see"
     },
     {
       "id": "light-3c-v1",
@@ -2635,7 +2656,8 @@
         "Nur wenn der Gegenstand selbst leuchtet."
       ],
       "correctIndex": 2,
-      "explanation": "Wir sehen einen Gegenstand, wenn Licht von ihm in unser Auge gelangt. Die Augen müssen offen sein und es darf kein Hindernis dazwischen sein."
+      "explanation": "Wir sehen einen Gegenstand, wenn Licht von ihm in unser Auge gelangt. Die Augen müssen offen sein und es darf kein Hindernis dazwischen sein.",
+      "viz": "see"
     },
     {
       "id": "light-3c-v2",
@@ -2662,7 +2684,8 @@
           "correct": false
         }
       ],
-      "explanation": "Wir sehen einen Gegenstand, wenn Licht von ihm in unser Auge gelangt. Die Augen müssen offen sein und es darf kein Hindernis dazwischen sein."
+      "explanation": "Wir sehen einen Gegenstand, wenn Licht von ihm in unser Auge gelangt. Die Augen müssen offen sein und es darf kein Hindernis dazwischen sein.",
+      "viz": "see"
     },
     {
       "id": "light-3c-v3",
@@ -2694,7 +2717,8 @@
         "Auge",
         "geschlossen"
       ],
-      "explanation": "Wir sehen einen Gegenstand, wenn Licht von ihm in unser Auge gelangt. Die Augen müssen offen sein und es darf kein Hindernis dazwischen sein."
+      "explanation": "Wir sehen einen Gegenstand, wenn Licht von ihm in unser Auge gelangt. Die Augen müssen offen sein und es darf kein Hindernis dazwischen sein.",
+      "viz": "see"
     },
     {
       "id": "light-3c-v4",
@@ -2707,7 +2731,8 @@
       "keywords": [
         "wir sehen nur, wenn Licht vom Gegenstand ins Auge kommt",
         "ohne Licht wirft das Buch nichts zurück"
-      ]
+      ],
+      "viz": "see"
     },
     {
       "id": "light-3c-v5",
@@ -2720,7 +2745,8 @@
       "keywords": [
         "die Mauer ist ein Hindernis",
         "Licht vom Freund kommt nicht ins Auge"
-      ]
+      ],
+      "viz": "see"
     },
     {
       "id": "light-3d-1",
@@ -2733,7 +2759,8 @@
       "keywords": [
         "direkt: aktive Lichtquelle",
         "indirekt: über eine passive Lichtquelle"
-      ]
+      ],
+      "viz": "lighting"
     },
     {
       "id": "light-3d-2",
@@ -2749,7 +2776,8 @@
         "direkte Beleuchtung, weil der Mond eine aktive Lichtquelle ist"
       ],
       "correctIndex": 1,
-      "explanation": "Der Mond leuchtet nicht selbst. Er wirft Sonnenlicht zurück, er ist eine passive Lichtquelle. Das ist indirekte Beleuchtung."
+      "explanation": "Der Mond leuchtet nicht selbst. Er wirft Sonnenlicht zurück, er ist eine passive Lichtquelle. Das ist indirekte Beleuchtung.",
+      "viz": "lighting"
     },
     {
       "id": "light-3d-v1",
@@ -2765,7 +2793,8 @@
         "indirekte Beleuchtung, weil die Sonne eine passive Lichtquelle ist"
       ],
       "correctIndex": 1,
-      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft."
+      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft.",
+      "viz": "lighting"
     },
     {
       "id": "light-3d-v2",
@@ -2781,7 +2810,8 @@
         "direkte Beleuchtung, weil die Decke weiß ist"
       ],
       "correctIndex": 2,
-      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft."
+      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft.",
+      "viz": "lighting"
     },
     {
       "id": "light-3d-v3",
@@ -2812,7 +2842,8 @@
           "category": "indirekte Beleuchtung"
         }
       ],
-      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft."
+      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft.",
+      "viz": "lighting"
     },
     {
       "id": "light-3d-v4",
@@ -2839,7 +2870,8 @@
         "direkter",
         "natürliche"
       ],
-      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft."
+      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft.",
+      "viz": "lighting"
     },
     {
       "id": "light-3d-v5",
@@ -2862,7 +2894,8 @@
           "correct": false
         }
       ],
-      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft."
+      "explanation": "Direkte Beleuchtung: Das Licht kommt von einer aktiven Lichtquelle. Indirekte Beleuchtung: Es kommt über eine passive Lichtquelle, die das Licht nur zurückwirft.",
+      "viz": "lighting"
     },
     {
       "id": "prop-4a-1",
@@ -3120,7 +3153,8 @@
       "keywords": [
         "eine Strecke (keine Zeit)",
         "Weg des Lichts in einem Jahr"
-      ]
+      ],
+      "viz": "lightyear"
     },
     {
       "id": "prop-4b-2",
@@ -3136,7 +3170,8 @@
         "die Geschwindigkeit des Lichts"
       ],
       "correctIndex": 2,
-      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr."
+      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr.",
+      "viz": "lightyear"
     },
     {
       "id": "prop-4b-v1",
@@ -3152,7 +3187,8 @@
         "Es ist eine Helligkeit."
       ],
       "correctIndex": 2,
-      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr."
+      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr.",
+      "viz": "lightyear"
     },
     {
       "id": "prop-4b-v2",
@@ -3180,7 +3216,8 @@
         "Strecke",
         "Tag"
       ],
-      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr."
+      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr.",
+      "viz": "lightyear"
     },
     {
       "id": "prop-4b-v3",
@@ -3203,7 +3240,8 @@
           "correct": true
         }
       ],
-      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr."
+      "explanation": "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr.",
+      "viz": "lightyear"
     },
     {
       "id": "prop-4b-v4",
@@ -3216,7 +3254,8 @@
       "keywords": [
         "eine Strecke, keine Zeit",
         "Weg des Lichts in einem Jahr"
-      ]
+      ],
+      "viz": "lightyear"
     },
     {
       "id": "prop-4b-v5",
@@ -3232,7 +3271,8 @@
         "Er ist 4 km entfernt."
       ],
       "correctIndex": 1,
-      "explanation": "Ein Lichtjahr ist die Strecke, die das Licht in einem Jahr schafft. Für 4 Lichtjahre braucht das Licht 4 Jahre."
+      "explanation": "Ein Lichtjahr ist die Strecke, die das Licht in einem Jahr schafft. Für 4 Lichtjahre braucht das Licht 4 Jahre.",
+      "viz": "lightyear"
     },
     {
       "id": "prop-4c-1",
@@ -3245,7 +3285,8 @@
       "keywords": [
         "Licht braucht Zeit",
         "Licht ist noch unterwegs"
-      ]
+      ],
+      "viz": "lightdelay"
     },
     {
       "id": "prop-4c-v1",
@@ -3261,7 +3302,8 @@
         "Weil unser Auge so langsam ist."
       ],
       "correctIndex": 1,
-      "explanation": "Licht braucht Zeit. Das Licht, das schon unterwegs ist, fliegt noch weiter, bis es ankommt."
+      "explanation": "Licht braucht Zeit. Das Licht, das schon unterwegs ist, fliegt noch weiter, bis es ankommt.",
+      "viz": "lightdelay"
     },
     {
       "id": "prop-4c-v2",
@@ -3274,7 +3316,8 @@
       "keywords": [
         "Licht braucht Zeit",
         "Licht ist noch unterwegs"
-      ]
+      ],
+      "viz": "lightdelay"
     },
     {
       "id": "prop-4c-v3",
@@ -3297,7 +3340,8 @@
           "correct": false
         }
       ],
-      "explanation": "Licht braucht Zeit. Das Licht, das schon unterwegs ist, fliegt noch weiter, bis es ankommt."
+      "explanation": "Licht braucht Zeit. Das Licht, das schon unterwegs ist, fliegt noch weiter, bis es ankommt.",
+      "viz": "lightdelay"
     },
     {
       "id": "prop-4c-v4",
@@ -3325,7 +3369,8 @@
         "unterwegs",
         "Strom"
       ],
-      "explanation": "Licht braucht Zeit. Das Licht, das schon unterwegs ist, fliegt noch weiter, bis es ankommt."
+      "explanation": "Licht braucht Zeit. Das Licht, das schon unterwegs ist, fliegt noch weiter, bis es ankommt.",
+      "viz": "lightdelay"
     },
     {
       "id": "prop-4c-v5",
@@ -3338,7 +3383,8 @@
       "keywords": [
         "Licht braucht Zeit",
         "nicht sofort überall"
-      ]
+      ],
+      "viz": "lightdelay"
     },
     {
       "id": "shadow-5a-1",
@@ -3351,7 +3397,8 @@
       "keywords": [
         "Kernschatten: von keiner Lichtquelle Licht",
         "Halbschatten: nur von einer Lichtquelle Licht"
-      ]
+      ],
+      "viz": "shadows"
     },
     {
       "id": "shadow-5a-2",
@@ -3374,7 +3421,8 @@
         "Kernschatten",
         "Lichtstrom"
       ],
-      "explanation": "Kernschatten: kein Licht. Halbschatten: Licht von nur einer Lichtquelle."
+      "explanation": "Kernschatten: kein Licht. Halbschatten: Licht von nur einer Lichtquelle.",
+      "viz": "shadows"
     },
     {
       "id": "shadow-5a-v1",
@@ -3390,7 +3438,8 @@
         "Direkt vor dem Hindernis."
       ],
       "correctIndex": 2,
-      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an."
+      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an.",
+      "viz": "shadows"
     },
     {
       "id": "shadow-5a-v2",
@@ -3406,7 +3455,8 @@
         "Überall hinter dem Hindernis."
       ],
       "correctIndex": 0,
-      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an."
+      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an.",
+      "viz": "shadows"
     },
     {
       "id": "shadow-5a-v3",
@@ -3438,7 +3488,8 @@
           "category": "kein Schatten"
         }
       ],
-      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an."
+      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an.",
+      "viz": "shadows"
     },
     {
       "id": "shadow-5a-v4",
@@ -3465,7 +3516,8 @@
           "correct": false
         }
       ],
-      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an."
+      "explanation": "Kernschatten: von keiner Lichtquelle kommt Licht an. Halbschatten: nur von einer Lichtquelle kommt Licht an.",
+      "viz": "shadows"
     },
     {
       "id": "shadow-5a-v5",
@@ -3478,7 +3530,8 @@
       "keywords": [
         "Kernschatten: von keiner Lampe Licht",
         "Halbschatten: nur von einer Lampe Licht"
-      ]
+      ],
+      "viz": "shadows"
     },
     {
       "id": "shadow-5b-1",
@@ -4222,7 +4275,8 @@
         "größer",
         "kleiner"
       ],
-      "explanation": "Näher an der Lichtquelle verdeckt der Gegenstand mehr Licht. Und je weiter der Schirm weg ist, desto mehr breitet sich der Schatten aus."
+      "explanation": "Näher an der Lichtquelle verdeckt der Gegenstand mehr Licht. Und je weiter der Schirm weg ist, desto mehr breitet sich der Schatten aus.",
+      "viz": "shadowsize"
     },
     {
       "id": "shadow-5c-2",
@@ -4244,7 +4298,8 @@
         "größer",
         "kleiner"
       ],
-      "explanation": "Weiter weg von der Lichtquelle verdeckt der Gegenstand weniger Licht. Und je näher der Schirm ist, desto weniger breitet sich der Schatten aus."
+      "explanation": "Weiter weg von der Lichtquelle verdeckt der Gegenstand weniger Licht. Und je näher der Schirm ist, desto weniger breitet sich der Schatten aus.",
+      "viz": "shadowsize"
     },
     {
       "id": "shadow-5c-v1",
@@ -4267,7 +4322,8 @@
         "größer",
         "kleiner"
       ],
-      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten."
+      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten.",
+      "viz": "shadowsize"
     },
     {
       "id": "shadow-5c-v2",
@@ -4290,7 +4346,8 @@
         "größer",
         "kleiner"
       ],
-      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten."
+      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten.",
+      "viz": "shadowsize"
     },
     {
       "id": "shadow-5c-v3",
@@ -4313,7 +4370,8 @@
         "größer",
         "kleiner"
       ],
-      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten."
+      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten.",
+      "viz": "shadowsize"
     },
     {
       "id": "shadow-5c-v4",
@@ -4329,7 +4387,8 @@
         "Der Schatten ist immer gleich groß."
       ],
       "correctIndex": 1,
-      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten."
+      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten.",
+      "viz": "shadowsize"
     },
     {
       "id": "shadow-5c-v5",
@@ -4356,7 +4415,8 @@
           "correct": false
         }
       ],
-      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten."
+      "explanation": "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten. Je weiter der Schirm weg ist, desto größer ist der Schatten.",
+      "viz": "shadowsize"
     },
     {
       "id": "moon-6a-1",
@@ -4387,7 +4447,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6a-2",
@@ -4418,7 +4479,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6a-3",
@@ -4449,7 +4511,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6a-v1",
@@ -4480,7 +4543,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6a-v2",
@@ -4511,7 +4575,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6a-v3",
@@ -4542,7 +4607,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6a-v4",
@@ -4573,7 +4639,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6a-v5",
@@ -4604,7 +4671,8 @@
           }
         ]
       },
-      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab."
+      "explanation": "Steht der Mond zwischen Sonne und Erde, ist Neumond. Steht er hinter der Erde, ist Vollmond. Nach dem Neumond nimmt er zu, nach dem Vollmond nimmt er ab.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6b-1",
@@ -4618,7 +4686,8 @@
         "Mond hat Tag- und Nachtseite",
         "je nach Stellung sehen wir mehr Tag- oder Nachtseite",
         "Neumond: nur die Nachtseite"
-      ]
+      ],
+      "viz": "moonphases"
     },
     {
       "id": "moon-6b-v1",
@@ -4634,7 +4703,8 @@
         "Weil Wolken einen Teil des Mondes verdecken."
       ],
       "correctIndex": 2,
-      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite."
+      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6b-v2",
@@ -4661,7 +4731,8 @@
           "correct": true
         }
       ],
-      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite."
+      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6b-v3",
@@ -4691,7 +4762,8 @@
         "Neumond",
         "Tagseite"
       ],
-      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite."
+      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6b-v4",
@@ -4705,7 +4777,8 @@
         "Neumond: nur die Nachtseite",
         "Vollmond: die ganze Tagseite",
         "Mond hat immer Tag- und Nachtseite"
-      ]
+      ],
+      "viz": "moonphases"
     },
     {
       "id": "moon-6b-v5",
@@ -4732,7 +4805,8 @@
           "right": "jeden Tag etwas weniger von der Tagseite"
         }
       ],
-      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite."
+      "explanation": "Der Mond hat immer eine beleuchtete Tagseite und eine dunkle Nachtseite. Je nach Stellung sehen wir mehr von der Tagseite oder mehr von der Nachtseite.",
+      "viz": "moonphases"
     },
     {
       "id": "moon-6c-1",
@@ -4745,7 +4819,8 @@
       "keywords": [
         "Sonne – Erde – Mond auf einer Linie",
         "nur bei Vollmond"
-      ]
+      ],
+      "viz": "lunar"
     },
     {
       "id": "moon-6c-2",
@@ -4769,7 +4844,8 @@
         "Vollmond",
         "Neumond"
       ],
-      "explanation": "Sonne – Erde – Mond stehen auf einer Linie. Das geht nur bei Vollmond."
+      "explanation": "Sonne – Erde – Mond stehen auf einer Linie. Das geht nur bei Vollmond.",
+      "viz": "lunar"
     },
     {
       "id": "moon-6c-v1",
@@ -4785,7 +4861,8 @@
         "In einem Dreieck."
       ],
       "correctIndex": 1,
-      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond."
+      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond.",
+      "viz": "lunar"
     },
     {
       "id": "moon-6c-v2",
@@ -4801,7 +4878,8 @@
         "bei jeder Mondphase"
       ],
       "correctIndex": 2,
-      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond."
+      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond.",
+      "viz": "lunar"
     },
     {
       "id": "moon-6c-v3",
@@ -4828,7 +4906,8 @@
           "correct": false
         }
       ],
-      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond."
+      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond.",
+      "viz": "lunar"
     },
     {
       "id": "moon-6c-v4",
@@ -4846,7 +4925,8 @@
           "Vollmond"
         ]
       ],
-      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond."
+      "explanation": "Sonne – Erde – Mond stehen auf einer Linie, die Erde ist in der Mitte. Das geht nur bei Vollmond.",
+      "viz": "lunar"
     },
     {
       "id": "moon-6c-v5",
@@ -4859,7 +4939,8 @@
       "keywords": [
         "Erde zwischen Sonne und Mond, auf einer Linie",
         "so steht der Mond nur bei Vollmond"
-      ]
+      ],
+      "viz": "lunar"
     },
     {
       "id": "moon-6d-1",
@@ -4872,7 +4953,8 @@
       "keywords": [
         "Erdschatten fällt auf den Mond",
         "Neumond: wir sehen die Nachtseite"
-      ]
+      ],
+      "viz": "newmoon"
     },
     {
       "id": "moon-6d-v1",
@@ -4888,7 +4970,8 @@
         "Bei Neumond ist der Mond hinter der Sonne versteckt."
       ],
       "correctIndex": 2,
-      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite."
+      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite.",
+      "viz": "newmoon"
     },
     {
       "id": "moon-6d-v2",
@@ -4911,7 +4994,8 @@
           "correct": true
         }
       ],
-      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite."
+      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite.",
+      "viz": "newmoon"
     },
     {
       "id": "moon-6d-v3",
@@ -4942,7 +5026,8 @@
           "category": "Mondfinsternis"
         }
       ],
-      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite."
+      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite.",
+      "viz": "newmoon"
     },
     {
       "id": "moon-6d-v4",
@@ -4970,7 +5055,8 @@
         "Tagseite",
         "Erde"
       ],
-      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite."
+      "explanation": "Bei der Mondfinsternis fällt der Schatten der Erde auf den Mond. Bei Neumond schauen wir nur auf seine dunkle Nachtseite.",
+      "viz": "newmoon"
     },
     {
       "id": "moon-6d-v5",
@@ -4983,7 +5069,8 @@
       "keywords": [
         "wir sehen nur die Nachtseite",
         "Mond steht zwischen Sonne und Erde"
-      ]
+      ],
+      "viz": "newmoon"
     },
     {
       "id": "moon-6e-1",
@@ -4996,7 +5083,8 @@
       "keywords": [
         "nur ein Teil des Mondes",
         "im Kernschatten der Erde"
-      ]
+      ],
+      "viz": "partial"
     },
     {
       "id": "moon-6e-2",
@@ -5012,7 +5100,8 @@
         "Man sieht den Mond nur von einem Teil der Erde aus."
       ],
       "correctIndex": 1,
-      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde."
+      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde.",
+      "viz": "partial"
     },
     {
       "id": "moon-6e-v1",
@@ -5028,7 +5117,8 @@
         "Neumond"
       ],
       "correctIndex": 1,
-      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde."
+      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde.",
+      "viz": "partial"
     },
     {
       "id": "moon-6e-v2",
@@ -5051,7 +5141,8 @@
           "correct": true
         }
       ],
-      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde."
+      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde.",
+      "viz": "partial"
     },
     {
       "id": "moon-6e-v3",
@@ -5079,7 +5170,8 @@
         "Kernschatten",
         "Lichtstrom"
       ],
-      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde."
+      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde.",
+      "viz": "partial"
     },
     {
       "id": "moon-6e-v4",
@@ -5092,7 +5184,8 @@
       "keywords": [
         "total: der ganze Mond im Kernschatten",
         "partiell: nur ein Teil des Mondes"
-      ]
+      ],
+      "viz": "partial"
     },
     {
       "id": "moon-6e-v5",
@@ -5108,7 +5201,8 @@
         "unsichtbar"
       ],
       "correctIndex": 1,
-      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde."
+      "explanation": "Partiell heißt teilweise: Nur ein Teil des Mondes wandert durch den Kernschatten der Erde.",
+      "viz": "partial"
     },
     {
       "id": "eclipse-7a-1",
@@ -5141,7 +5235,8 @@
         "totale",
         "Sonne"
       ],
-      "explanation": "Der Mond steht zwischen Sonne und Erde. Ist er weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Ist er weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar.",
+      "viz": "solar"
     },
     {
       "id": "eclipse-7a-2",
@@ -5168,7 +5263,8 @@
           "ringfoermige"
         ]
       ],
-      "explanation": "Der Mond steht zwischen Sonne und Erde. Ist er weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Ist er weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar.",
+      "viz": "solar"
     },
     {
       "id": "eclipse-7a-v1",
@@ -5200,7 +5296,8 @@
         "ringförmige",
         "großen"
       ],
-      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar.",
+      "viz": "solar"
     },
     {
       "id": "eclipse-7a-v2",
@@ -5227,7 +5324,8 @@
           "ringfoermige"
         ]
       ],
-      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar.",
+      "viz": "solar"
     },
     {
       "id": "eclipse-7a-v3",
@@ -5270,7 +5368,8 @@
           "correct": true
         }
       ],
-      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar.",
+      "viz": "solar"
     },
     {
       "id": "eclipse-7a-v4",
@@ -5297,7 +5396,8 @@
           "right": "nur etwa 100 km breit"
         }
       ],
-      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar.",
+      "viz": "solar"
     },
     {
       "id": "eclipse-7a-v5",
@@ -5330,7 +5430,8 @@
         "100",
         "Sonne"
       ],
-      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar."
+      "explanation": "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten ist nur etwa 100 km breit. Ist der Mond weit weg, wirkt er kleiner als die Sonne und ein heller Ring bleibt sichtbar.",
+      "viz": "solar"
     },
     {
       "id": "eclipse-7b-1",
@@ -5344,7 +5445,8 @@
         "Erdschatten bedeckt den ganzen Mond",
         "von der ganzen Nachtseite sichtbar",
         "Mondschatten trifft nur einen kleinen Teil der Erde"
-      ]
+      ],
+      "viz": "eclipses"
     },
     {
       "id": "eclipse-7b-v1",
@@ -5360,7 +5462,8 @@
         "Weil Mondfinsternisse länger dauern."
       ],
       "correctIndex": 1,
-      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde."
+      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde.",
+      "viz": "eclipses"
     },
     {
       "id": "eclipse-7b-v2",
@@ -5383,7 +5486,8 @@
           "correct": false
         }
       ],
-      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde."
+      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde.",
+      "viz": "eclipses"
     },
     {
       "id": "eclipse-7b-v3",
@@ -5412,7 +5516,8 @@
         "ganzen",
         "kleiner"
       ],
-      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde."
+      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde.",
+      "viz": "eclipses"
     },
     {
       "id": "eclipse-7b-v4",
@@ -5425,7 +5530,8 @@
       "keywords": [
         "Mondfinsternis: ganze Nachtseite der Erde",
         "Sonnenfinsternis: nur ein kleiner Teil der Erde"
-      ]
+      ],
+      "viz": "eclipses"
     },
     {
       "id": "eclipse-7b-v5",
@@ -5456,7 +5562,8 @@
           "category": "Sonnenfinsternis"
         }
       ],
-      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde."
+      "explanation": "Die Erde ist größer als der Mond. Ihr Schatten bedeckt den ganzen Mond, das sieht man von der ganzen Nachtseite der Erde. Der Schatten des Mondes trifft nur einen kleinen Teil der Erde.",
+      "viz": "eclipses"
     },
     {
       "id": "season-8a-1",
@@ -5483,7 +5590,8 @@
           "right": "21. Dezember"
         }
       ],
-      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember."
+      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember.",
+      "viz": "seasons"
     },
     {
       "id": "season-8a-v1",
@@ -5510,7 +5618,8 @@
           "right": "Winter"
         }
       ],
-      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember."
+      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember.",
+      "viz": "seasons"
     },
     {
       "id": "season-8a-v2",
@@ -5526,7 +5635,8 @@
         "21. Dezember"
       ],
       "correctIndex": 1,
-      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember."
+      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember.",
+      "viz": "seasons"
     },
     {
       "id": "season-8a-v3",
@@ -5542,7 +5652,8 @@
         "Winter"
       ],
       "correctIndex": 2,
-      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember."
+      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember.",
+      "viz": "seasons"
     },
     {
       "id": "season-8a-v4",
@@ -5572,7 +5683,8 @@
         "März",
         "Juni"
       ],
-      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember."
+      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember.",
+      "viz": "seasons"
     },
     {
       "id": "season-8a-v5",
@@ -5599,7 +5711,8 @@
           "correct": false
         }
       ],
-      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember."
+      "explanation": "Frühling 21. März, Sommer 21. Juni, Herbst 23. September, Winter 21. Dezember.",
+      "viz": "seasons"
     },
     {
       "id": "season-8b-1",
@@ -5614,7 +5727,8 @@
         "mal Nord-, mal Südhalbkugel der Sonne zugewandt",
         "steilere Strahlen = wärmer",
         "nicht der Abstand zur Sonne"
-      ]
+      ],
+      "viz": "seasons"
     },
     {
       "id": "season-8b-2",
@@ -5630,7 +5744,8 @@
         "Weil sich die Erde im Winter langsamer dreht."
       ],
       "correctIndex": 2,
-      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle."
+      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle.",
+      "viz": "seasons"
     },
     {
       "id": "season-8b-v1",
@@ -5657,7 +5772,8 @@
           "correct": true
         }
       ],
-      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle."
+      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle.",
+      "viz": "seasons"
     },
     {
       "id": "season-8b-v2",
@@ -5689,7 +5805,8 @@
         "Südhalbkugel",
         "steiler"
       ],
-      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle."
+      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle.",
+      "viz": "seasons"
     },
     {
       "id": "season-8b-v3",
@@ -5705,7 +5822,8 @@
         "dass einmal die Nordhalbkugel und einmal die Südhalbkugel stärker zur Sonne zeigt"
       ],
       "correctIndex": 1,
-      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle."
+      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle.",
+      "viz": "seasons"
     },
     {
       "id": "season-8b-v4",
@@ -5719,7 +5837,8 @@
         "nicht der Abstand zur Sonne",
         "geneigte Erdachse",
         "steilere Strahlen = wärmer"
-      ]
+      ],
+      "viz": "seasons"
     },
     {
       "id": "season-8b-v5",
@@ -5735,7 +5854,8 @@
         "gar nicht"
       ],
       "correctIndex": 1,
-      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle."
+      "explanation": "Der Grund ist die geneigte Erdachse. Wo die Strahlen steiler auftreffen, ist es wärmer. Der Abstand zur Sonne spielt keine Rolle.",
+      "viz": "seasons"
     },
     {
       "id": "season-8c-1",
@@ -7209,7 +7329,8 @@
       "keywords": [
         "das zerknüllte Blatt ist schneller",
         "glattes Blatt: mehr Luftwiderstand"
-      ]
+      ],
+      "viz": "paper"
     },
     {
       "id": "bonus-10b-v1",
@@ -7226,7 +7347,8 @@
         "das zerknüllte, weil es schwerer ist"
       ],
       "correctIndex": 2,
-      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst."
+      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst.",
+      "viz": "paper"
     },
     {
       "id": "bonus-10b-v2",
@@ -7250,7 +7372,8 @@
           "correct": false
         }
       ],
-      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst."
+      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst.",
+      "viz": "paper"
     },
     {
       "id": "bonus-10b-v3",
@@ -7278,7 +7401,8 @@
         "zerknüllte",
         "Luftwiderstand"
       ],
-      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst."
+      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst.",
+      "viz": "paper"
     },
     {
       "id": "bonus-10b-v4",
@@ -7292,7 +7416,8 @@
       "keywords": [
         "zerknülltes Blatt: weniger Luftwiderstand",
         "glattes Blatt wird stärker gebremst"
-      ]
+      ],
+      "viz": "paper"
     },
     {
       "id": "bonus-10b-v5",
@@ -7309,7 +7434,8 @@
         "die Farbe"
       ],
       "correctIndex": 1,
-      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst."
+      "explanation": "Das zerknüllte Blatt fällt schneller. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst.",
+      "viz": "paper"
     }
   ]
 }

@@ -219,6 +219,14 @@ input.blank { width: 132px; font-size: 18px; min-height: 40px; border-top: 0; bo
 .rev.no .given { text-decoration: line-through; text-decoration-color: var(--red); }
 .rev .right { color: var(--green); font-weight: 700; }
 .sample { border-left: 4px solid var(--green); padding: 2px 0 2px 12px; }
+.viz { margin: 0; padding: 10px 10px 12px; border: 1.5px dashed var(--line); border-radius: 12px; background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+.viz svg { display: block; width: 100%; height: auto; overflow: visible; }
+.viz .viztag { font-family: var(--hand); font-size: 19px; line-height: 1; color: var(--muted); }
+.viz figcaption { font-size: 14px; color: var(--muted); }
+.viz .vt { font: 600 11px var(--body); fill: var(--ink); }
+.viz .vs { font-weight: 400; font-size: 9.5px; fill: var(--muted); }
+.viz .vh { font: 700 15px var(--hand); fill: var(--red); }
+.viz .hot { fill: var(--on-marker); }
 .sample ul { margin: 6px 0 0; padding-left: 20px; }
 .rate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .rate .btn { padding: 8px 4px; font-size: 15px; flex-direction: column; gap: 0; line-height: 1.2; }
@@ -1117,6 +1125,329 @@ function reviewRows(q, a) {
   }
   return [];
 }
+/* ---------- Bilder zur Lösung ----------
+   Erscheinen erst mit der Lösung (review). Rechenaufgaben erkennt vizSpec an der Erklärung, alle anderen tragen im Katalog ein Feld "viz".
+   Bewegung läuft über SMIL im SVG. Wer weniger Bewegung eingestellt hat, sieht das fertige Bild ohne Animation. */
+const VIZ = { sun: "#ffc93c", ray: "#f2a900", earth: "#4a90d9", land: "#5fb36b", moon: "#d9dce8", night: "#3b4270", shade: "#232a4d" };
+const vizStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let vizId = 0;
+/* Animation eines Attributs. values: Liste oder Text, times: keyTimes (0 bis 1). */
+function va(name, values, dur, times, extra) {
+  if (vizStill()) return null;
+  return s("animate", Object.assign({ attributeName: name, values: [].concat(values).join(";"), dur: dur + "s", repeatCount: "indefinite", keyTimes: times ? times.join(";") : null }, extra || {}));
+}
+function vmove(points, dur, times) {
+  if (vizStill()) return null;
+  return s("animateTransform", { attributeName: "transform", type: "translate", values: points.map((p) => p.join(",")).join(";"), dur: dur + "s", repeatCount: "indefinite", keyTimes: times ? times.join(";") : null });
+}
+const vflip = (name, values, dur, times) => va(name, values, dur, times, { calcMode: "discrete" });
+const vt = (x, y, text, cls, anchor) => s("text", { x, y, class: "vt" + (cls ? " " + cls : ""), "text-anchor": anchor || "middle" }, text);
+/* Beschriftung, auf Wunsch mit Leuchtstift hinterlegt (das Gesuchte). */
+function vlabel(x, y, text, hot) {
+  const w = text.length * 6.4 + 12;
+  return s("g", {}, hot ? s("rect", { x: x - w / 2, y: y - 12, width: w, height: 17, rx: 4, fill: "var(--marker)" }) : null, vt(x, y, text, hot ? "hot" : ""));
+}
+const vline = (x1, y1, x2, y2, extra) => s("line", Object.assign({ x1, y1, x2, y2, stroke: "var(--ink)", "stroke-width": 1.5, "stroke-linecap": "round" }, extra || {}));
+/* Lichtstrahl, der sich aufbaut und kurz stehen bleibt. */
+function vray(points, dur, from, to, extra) {
+  const d = "M" + points.map((p) => p.join(",")).join(" L");
+  return s("path", Object.assign({ d, fill: "none", stroke: VIZ.ray, "stroke-width": 2, "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": 1 }, extra || {}),
+    va("stroke-dashoffset", [1, 1, 0, 0], dur, [0, from, to, 1]));
+}
+const vsun = (x, y, r) => s("g", {}, s("circle", { cx: x, cy: y, r, fill: VIZ.sun, stroke: "var(--ink)", "stroke-width": 1.5 }, va("r", [r, r + 1.5, r], 3)));
+function vearth(x, y, r) {
+  return s("g", {}, s("circle", { cx: x, cy: y, r, fill: VIZ.earth, stroke: "var(--ink)", "stroke-width": 1.5 }),
+    s("path", { d: `M${x - r * 0.5},${y - r * 0.3} q${r * 0.4},${-r * 0.5} ${r * 0.7},${-r * 0.1} q${-r * 0.1},${r * 0.6} ${-r * 0.7},${r * 0.1}z`, fill: VIZ.land }));
+}
+/* Mond, die linke Hälfte von der Sonne beleuchtet. */
+function vmoon(x, y, r) {
+  return s("g", {}, s("circle", { cx: x, cy: y, r, fill: VIZ.night, stroke: "var(--ink)", "stroke-width": 1.2 }),
+    s("path", { d: `M${x},${y - r} A${r},${r} 0 0 0 ${x},${y + r}z`, fill: VIZ.moon, stroke: "var(--ink)", "stroke-width": 1.2 }));
+}
+function vizFrame(height, caption, ...kids) {
+  return h("figure", { class: "viz" }, h("span", { class: "viztag", text: "So kannst du es dir vorstellen" }),
+    s("svg", { viewBox: `0 0 320 ${height}`, role: "img", "aria-label": caption }, kids), h("figcaption", { text: caption }));
+}
+
+/* Was die Erklärung einer Rechenaufgabe hergibt. */
+function vizSpec(q) {
+  const N = "((?:\\d[\\d\\s\\u00a0\\u202f]*)?\\d(?:,\\d+)?)", num = (t) => parseFloat(t.replace(/[\s\u00a0\u202f]/g, "").replace(",", "."));
+  const ex = q.explanation || "";
+  let m = ex.match(new RegExp(`Hin und zurück: 2 · ${N} (\\S+) = ${N} (\\S+?)\\. v = s : t = ${N} \\S+ : ${N} (\\S+) = ${N} (\\S+)`));
+  if (m) return { kind: "echo", one: m[1] + " " + m[2], all: m[3] + " " + m[4], time: m[6] + " " + m[7], speed: m[8] + " " + m[9] };
+  m = ex.match(new RegExp(`\\b([vst]) = [vst] [:·] [vst] = ${N} (\\S+) [:·] ${N} (\\S+) = ${N} (\\S+)`));
+  if (m) {
+    const a = { txt: m[2], u: m[3] }, b = { txt: m[4], u: m[5] }, c = { txt: m[6], u: m[7] };
+    const spec = m[1] === "v" ? { s: a, t: b, v: c } : m[1] === "s" ? { v: a, t: b, s: c } : { s: a, v: b, t: c };
+    if (!spec.v.u.includes("/")) return null;
+    return Object.assign(spec, { kind: "trip", unknown: m[1], n: num(spec.t.txt) });
+  }
+  if (Core.type(q) === "numeric" && q.parts.length === 2 && q.parts.every((p) => /^[\d.,]+ (m\/s|km\/h) =$/.test(p.label || "") && /^(m\/s|km\/h)$/.test(p.unit)))
+    return { kind: "convert", rows: q.parts.map((p) => ({ from: p.label.replace(" =", ""), to: fmt(p.value) + " " + p.unit, up: p.unit === "km/h" })) };
+  m = /Mittelwert/.test(q.prompt) && q.prompt.match(/: ((?:\d+(?:,\d+)?, ){2,}\d+(?:,\d+)?) (\S+?)\./);
+  if (m && Core.type(q) === "numeric") return { kind: "mean", values: m[1].split(", ").map(num), unit: m[2], mean: q.parts[0].value };
+  return null;
+}
+
+const TIME_WORDS = { h: ["Stunde", "Stunden"], min: ["Minute", "Minuten"], s: ["Sekunde", "Sekunden"] };
+function vizTrip(p) {
+  const x0 = 24, x1 = 296, y = 58, W = x1 - x0, dist = p.v.u.split("/")[0], per = p.v.u.split("/")[1];
+  const one = (TIME_WORDS[per] || [per])[0], many = p.n === 1 ? (TIME_WORDS[p.t.u] || [p.t.u])[0] : (TIME_WORDS[p.t.u] || [p.t.u, p.t.u])[1];
+  const marks = [];
+  if (p.n >= 2 && p.n <= 10) for (let k = 1; k <= Math.floor(p.n + 1e-9); k++) {
+    const x = x0 + W * k / p.n;
+    marks.push(vline(x, y - 6, x, y + 6), vt(x, y + 20, p.n <= 6 ? `${k} ${p.t.u}` : String(k), "vs"));
+    if (p.n <= 4) marks.push(vt(x - W / p.n / 2, y - 10, `${p.v.txt} ${dist}`, "vs"));
+  }
+  const caption = p.unknown === "v" ? `Die ${p.s.txt} ${p.s.u} werden gleichmäßig auf ${p.t.txt} ${many} verteilt: ${p.v.txt} ${dist} in jeder ${one}.`
+    : p.unknown === "s" ? `In jeder ${one} ${p.v.txt} ${dist}, und das ${p.t.txt} ${many} lang: zusammen ${p.s.txt} ${p.s.u}.`
+    : `In jeder ${one} ${p.v.txt} ${dist}. Nach ${p.t.txt} ${many} sind die ${p.s.txt} ${p.s.u} geschafft.`;
+  const run = [0, 0.1, 0.72, 1];
+  return vizFrame(114, caption,
+    vline(x0, 26, x1, 26), vline(x0, 21, x0, 31), vline(x1, 21, x1, 31), vlabel(160, 16, `s = ${p.s.txt} ${p.s.u}`, p.unknown === "s"),
+    vline(x0, y, x1, y, { "stroke-width": 2 }),
+    s("line", { x1: x0, y1: y, x2: vizStill() ? x1 : x0, y2: y, stroke: "var(--marker)", "stroke-width": 7, "stroke-linecap": "round" }, va("x2", [x0, x0, x1, x1], 5, run)),
+    vline(x0, y, x1, y, { "stroke-width": 2 }), vline(x0, y - 9, x0, y + 9, { "stroke-width": 2 }), vline(x1, y - 9, x1, y + 9, { "stroke-width": 2 }),
+    s("path", { d: `M${x1},${y - 9} l11,-5 l-11,-5z`, fill: "var(--red)" }), vline(x1, y - 9, x1, y - 19, { "stroke-width": 2 }),
+    marks,
+    s("circle", { cx: vizStill() ? x1 : x0, cy: y, r: 7, fill: "var(--marker)", stroke: "var(--ink)", "stroke-width": 2 }, va("cx", [x0, x0, x1, x1], 5, run)),
+    vlabel(86, 104, `t = ${p.t.txt} ${p.t.u}`, p.unknown === "t"), vlabel(234, 104, `v = ${p.v.txt} ${p.v.u}`, p.unknown === "v"));
+}
+function vizEcho(p) {
+  const a = 34, b = 276, t = [0, 0.08, 0.44, 0.5, 0.86, 1];
+  return vizFrame(118, "Hin und zurück: Die Strecke zählt doppelt. Erst dann durch die Zeit teilen.",
+    s("rect", { x: 284, y: 22, width: 12, height: 62, rx: 2, fill: "var(--muted)", stroke: "var(--ink)", "stroke-width": 1.5 }),
+    s("circle", { cx: 20, cy: 53, r: 8, fill: VIZ.earth, stroke: "var(--ink)", "stroke-width": 1.5 }),
+    vline(a, 40, b, 40, { "stroke-dasharray": "4 4" }), s("path", { d: `M${b},40 l-8,-4 v8z`, fill: "var(--ink)" }),
+    vline(a, 66, b, 66, { "stroke-dasharray": "4 4" }), s("path", { d: `M${a},66 l8,-4 v8z`, fill: "var(--ink)" }),
+    vt(155, 30, "hin: " + p.one), vt(155, 82, "zurück: " + p.one),
+    s("circle", { cx: a, cy: 40, r: 6, fill: "var(--marker)", stroke: "var(--ink)", "stroke-width": 2 }, va("cx", [a, a, b, b, a, a], 5, t), va("cy", [40, 40, 40, 66, 66, 66], 5, t)),
+    vlabel(160, 108, `zusammen ${p.all} in ${p.time}`, true));
+}
+function vizConvert(p) {
+  return vizFrame(100, "Von m/s zu km/h mal 3,6. Von km/h zu m/s durch 3,6.", p.rows.map((r, i) => {
+    const y = 28 + i * 46;
+    return s("g", {},
+      s("rect", { x: 14, y: y - 15, width: 96, height: 26, rx: 6, fill: "var(--card)", stroke: "var(--ink)", "stroke-width": 1.5 }), vt(62, y + 3, r.from),
+      vline(120, y, 196, y), s("path", { d: `M200,${y} l-9,-5 v10z`, fill: "var(--ink)" }), vt(158, y - 7, r.up ? "· 3,6" : ": 3,6", "vh"),
+      s("circle", { cx: 120, cy: y, r: 4, fill: VIZ.ray }, va("cx", [120, 120, 196, 196], 3, [0, 0.15 + i * 0.1, 0.6 + i * 0.1, 1])),
+      s("rect", { x: 210, y: y - 15, width: 96, height: 26, rx: 6, fill: "var(--marker)", stroke: "var(--on-marker)", "stroke-width": 1.5 }), vt(258, y + 3, r.to, "hot"));
+  }));
+}
+function vizMean(p) {
+  const lo = Math.min(...p.values), hi = Math.max(...p.values), base = 112, top = (v) => base - (34 + 56 * (hi === lo ? 0.5 : (v - lo) / (hi - lo)));
+  const my = top(p.mean), n = p.values.length, w = Math.min(34, 220 / n - 10), step = 240 / n, t = [0, 0.3, 0.5, 0.88, 1];
+  return vizFrame(134, "Was bei den hohen Balken übersteht, füllt die niedrigen auf. Dann sind alle gleich hoch: Das ist der Mittelwert.",
+    p.values.map((v, i) => { const x = 46 + step * i + (step - w) / 2, y = vizStill() ? my : top(v);
+      return s("g", {}, s("rect", { x, y, width: w, height: base - y, rx: 3, fill: VIZ.earth, stroke: "var(--ink)", "stroke-width": 1.5 },
+        va("y", [top(v), top(v), my, my, top(v)], 6, t), va("height", [base - top(v), base - top(v), base - my, base - my, base - top(v)], 6, t)),
+        vt(x + w / 2, base + 15, fmt(v))); }),
+    vline(30, base, 296, base, { "stroke-width": 2 }),
+    vline(30, my, 296, my, { stroke: "var(--red)", "stroke-dasharray": "5 4", "stroke-width": 2 }),
+    vlabel(160, 14, `Mittelwert ${fmt(p.mean)} ${p.unit}`, true));
+}
+
+/* Weg des Lichts durch das Auge. */
+function vizEye() {
+  const pts = [[14, 66], [118, 66], [134, 66], [150, 66], [232, 66], [232, 84], [302, 98]], t = [0, 0.3, 0.38, 0.46, 0.7, 0.85, 1];
+  const tag = (x, y, text, tx, ty) => s("g", {}, vline(x, y, tx, ty, { "stroke-width": 1, stroke: "var(--muted)" }), vt(tx, ty + (ty < y ? -4 : 11), text));
+  return vizFrame(142, "Der Weg des Lichts: Hornhaut, Pupille, Linse, Netzhaut. Der Sehnerv leitet das Bild ans Gehirn.",
+    s("path", { d: "M228,86 q34,2 76,12", fill: "none", stroke: VIZ.sun, "stroke-width": 7, "stroke-linecap": "round" }),
+    s("circle", { cx: 180, cy: 66, r: 54, fill: "var(--card)", stroke: "var(--ink)", "stroke-width": 2 }),
+    s("path", { d: "M214,24 A54,54 0 0 1 214,108", fill: "none", stroke: "var(--red)", "stroke-width": 4, "stroke-linecap": "round" }),
+    s("path", { d: "M133,40 Q112,66 133,92", fill: "none", stroke: VIZ.earth, "stroke-width": 4, "stroke-linecap": "round" }),
+    vline(137, 44, 137, 58, { "stroke-width": 4, stroke: VIZ.land }), vline(137, 74, 137, 88, { "stroke-width": 4, stroke: VIZ.land }),
+    s("ellipse", { cx: 150, cy: 66, rx: 8, ry: 17, fill: VIZ.moon, stroke: "var(--ink)", "stroke-width": 1.5 }),
+    tag(120, 52, "Hornhaut", 70, 26), tag(137, 66, "Pupille", 72, 106), tag(152, 83, "Linse", 204, 127), tag(226, 40, "Netzhaut", 276, 20), tag(286, 96, "Sehnerv", 284, 118),
+    s("circle", { r: 5, fill: VIZ.ray, stroke: "var(--ink)", "stroke-width": 1, transform: vizStill() ? "translate(232,66)" : null }, vmove(pts, 5, t)));
+}
+/* Lochauge und Linsenauge. */
+function vizNautilus() {
+  const eye = (x, lens) => {
+    const o = [x + 8, 62], top = [x + 62, lens ? 44 : 55], bot = [x + 62, lens ? 80 : 69], back = x + 138;
+    const end = lens ? [[back, 62], [back, 62]] : [[back, 55 - 7 * 76 / 54], [back, 69 + 7 * 76 / 54]];
+    return s("g", {}, s("rect", { x: x + 62, y: 22, width: 76, height: 80, rx: 10, fill: "var(--card)", stroke: "var(--ink)", "stroke-width": 2 }),
+      s("rect", { x: x + 58, y: lens ? 42 : 54, width: 8, height: lens ? 40 : 16, fill: "var(--card)" }),
+      lens ? s("ellipse", { cx: x + 62, cy: 62, rx: 6, ry: 20, fill: VIZ.moon, stroke: "var(--ink)", "stroke-width": 1.5 }) : null,
+      lens ? null : s("rect", { x: back - 3, y: end[0][1], width: 5, height: end[1][1] - end[0][1], rx: 2, fill: VIZ.ray, opacity: vizStill() ? 0.7 : 0 }, va("opacity", [0, 0, 0.7, 0.7], 4, [0, 0.55, 0.65, 1])),
+      vray([o, top, end[0]], 4, 0.1, 0.6), vray([o, bot, end[1]], 4, 0.1, 0.6),
+      lens ? s("circle", { cx: back - 1, cy: 62, r: vizStill() ? 4 : 0, fill: VIZ.ray }, va("r", [0, 0, 4, 4], 4, [0, 0.55, 0.65, 1])) : null,
+      s("circle", { cx: o[0], cy: o[1], r: 4, fill: "var(--red)" }),
+      vt(x + 80, 14, lens ? "Mensch: Linse" : "Nautilus: nur ein Loch"), vlabel(x + 100, 120, lens ? "ein Punkt: scharf" : "ein Fleck: unscharf", lens));
+  };
+  return vizFrame(128, "Durch das Loch laufen die Lichtstrahlen auseinander, es entsteht ein Fleck. Die Linse bündelt sie zu einem Punkt.", eye(4, false), eye(164, true));
+}
+function vizAccom() {
+  const t = [0, 0.1, 0.45, 0.6, 0.9, 1], far = 22, near = 104, xs = [far, far, near, near, far, far];
+  const ray = (y) => s("g", {}, s("line", { x1: vizStill() ? near : far, y1: 62, x2: 160, y2: y, stroke: VIZ.ray, "stroke-width": 2 }, va("x1", xs, 7, t)), s("line", { x1: 160, y1: y, x2: 286, y2: 62, stroke: VIZ.ray, "stroke-width": 2 }));
+  const word = (text, on) => s("text", { x: 160, y: 118, class: "vt", "text-anchor": "middle", opacity: vizStill() ? (on ? 0 : 1) : null }, text, vflip("opacity", on ? [1, 0, 1] : [0, 1, 0], 7, [0, 0.3, 0.75]));
+  return vizFrame(126, "Ringmuskeln machen die Linse flacher oder runder. So bleibt das Bild auf der Netzhaut scharf.",
+    s("path", { d: "M286,24 A60,60 0 0 1 286,100", fill: "none", stroke: "var(--red)", "stroke-width": 4, "stroke-linecap": "round" }), vt(300, 16, "Netzhaut", "vs", "end"),
+    ray(40), ray(84),
+    s("ellipse", { cx: 160, cy: 62, rx: vizStill() ? 17 : 8, ry: 24, fill: VIZ.moon, stroke: "var(--ink)", "stroke-width": 1.5 }, va("rx", [8, 8, 17, 17, 8, 8], 7, t)),
+    s("circle", { cx: 160, cy: 32, r: 4, fill: VIZ.land, stroke: "var(--ink)", "stroke-width": 1 }), s("circle", { cx: 160, cy: 92, r: 4, fill: VIZ.land, stroke: "var(--ink)", "stroke-width": 1 }),
+    vt(160, 20, "Ringmuskel", "vs"),
+    s("g", { transform: vizStill() ? `translate(${near},0)` : null }, s("path", { d: "M0,62 v-16 M-6,52 l6,-8 l6,8", fill: "none", stroke: "var(--red)", "stroke-width": 2.5, "stroke-linecap": "round" }), s("circle", { cx: 0, cy: 62, r: 3, fill: "var(--red)" }),
+      vmove(xs.map((x) => [x, 0]), 7, t)),
+    word("weit weg: Linse flach", true), word("ganz nah: Linse stark gekrümmt", false));
+}
+function vizSee() {
+  const lamp = [44, 30], thing = [160, 96], eye = [278, 36];
+  return vizFrame(124, "Licht fällt auf den Gegenstand, wird zurückgeworfen und kommt ins Auge. Erst dann sehen wir ihn.",
+    vray([lamp, thing], 5, 0.1, 0.4), vray([thing, eye], 5, 0.45, 0.8),
+    vsun(lamp[0], lamp[1], 12), vt(lamp[0], 58, "Lichtquelle"),
+    s("rect", { x: 140, y: 92, width: 40, height: 14, rx: 2, fill: "var(--red)", stroke: "var(--ink)", "stroke-width": 1.5 }), vt(160, 120, "Gegenstand"),
+    s("path", { d: "M258,36 q20,-16 40,0 q-20,16 -40,0z", fill: "var(--card)", stroke: "var(--ink)", "stroke-width": 1.5 }), s("circle", { cx: 278, cy: 36, r: 6, fill: VIZ.earth, stroke: "var(--ink)", "stroke-width": 1.2 }),
+    vt(278, 62, "Auge"));
+}
+function vizLighting() {
+  const ground = (x) => s("g", {}, vline(x - 46, 100, x + 46, 100, { "stroke-width": 2 }), s("ellipse", { cx: x, cy: 100, rx: 22, ry: 4, fill: "var(--marker)", opacity: vizStill() ? 0.9 : 0 }, va("opacity", [0, 0, 0.9, 0.9], 5, [0, 0.75, 0.85, 1])));
+  return vizFrame(128, "Direkt: Das Licht kommt von einer aktiven Lichtquelle. Indirekt: Eine passive Lichtquelle wirft es nur zurück.",
+    vt(76, 12, "direkt"), ground(76), vray([[40, 34], [76, 98]], 5, 0.1, 0.8), vsun(40, 34, 11), vt(12, 62, "Sonne", "vs", "start"),
+    vline(160, 8, 160, 108, { stroke: "var(--line)" }),
+    vt(244, 12, "indirekt"), ground(238), vray([[196, 34], [290, 36]], 5, 0.1, 0.45), vray([[290, 36], [238, 98]], 5, 0.45, 0.8),
+    vsun(190, 34, 9), vt(190, 58, "Sonne", "vs"), s("g", { transform: "rotate(-10 296 36)" }, vmoon(296, 36, 9)), vt(312, 62, "Mond", "vs", "end"),
+    vt(76, 122, "aktive Lichtquelle", "vs"), vt(240, 122, "passive Lichtquelle", "vs"));
+}
+function vizLightyear() {
+  const a = 30, b = 290, t = [0, 0.08, 0.8, 1];
+  return vizFrame(112, "Ein Lichtjahr ist eine Strecke: so weit kommt das Licht in einem Jahr.",
+    vline(a, 24, b, 24), vline(a, 19, a, 29), vline(b, 19, b, 29), vlabel(160, 15, "1 Lichtjahr", true),
+    vline(a, 50, b, 50, { "stroke-dasharray": "3 5" }), s("circle", { cx: a, cy: 50, r: 7, fill: VIZ.earth, stroke: "var(--ink)", "stroke-width": 1.5 }),
+    s("path", { d: `M${b},40 l3,7 l8,1 l-6,5 l2,8 l-7,-4 l-7,4 l2,-8 l-6,-5 l8,-1z`, fill: VIZ.sun, stroke: "var(--ink)", "stroke-width": 1.2 }),
+    s("circle", { cx: vizStill() ? b - 14 : a, cy: 50, r: 5, fill: VIZ.ray, stroke: "var(--ink)", "stroke-width": 1 }, va("cx", [a + 10, a + 10, b - 14, b - 14], 6, t)),
+    s("rect", { x: a, y: 76, width: b - a, height: 12, rx: 6, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 }),
+    s("rect", { x: a, y: 76, width: vizStill() ? b - a : 0, height: 12, rx: 6, fill: "var(--marker)", stroke: "var(--ink)", "stroke-width": 1.5 }, va("width", [0, 0, b - a, b - a], 6, t)),
+    vt(a, 104, "Jänner", "vs", "start"), vt(b, 104, "Dezember", "vs", "end"), vt(160, 104, "1 Jahr unterwegs"));
+}
+function vizLightDelay() {
+  const a = 52, b = 286, t = [0, 0.4, 0.8, 1];
+  const word = (text, values) => s("text", { x: 34, y: 100, class: "vt", "text-anchor": "middle", opacity: vizStill() ? values[1] : null }, text, vflip("opacity", values, 6, [0, 0.4]));
+  return vizFrame(112, "Die Lampe ist schon aus. Das Licht, das unterwegs ist, fliegt trotzdem weiter, bis es ankommt.",
+    s("rect", { x: 292, y: 18, width: 10, height: 62, rx: 2, fill: "var(--muted)", stroke: "var(--ink)", "stroke-width": 1.5 }), vt(297, 96, "Wand", "vs"),
+    s("rect", { x: vizStill() ? 200 : a, y: 43, width: vizStill() ? b - 200 : 0, height: 12, rx: 6, fill: VIZ.sun, stroke: VIZ.ray, "stroke-width": 1.5 }, va("x", [a, a, b, b], 6, t), va("width", [0, b - a, 0, 0], 6, t)),
+    s("rect", { x: 12, y: 40, width: 30, height: 18, rx: 4, fill: "var(--card)", stroke: "var(--ink)", "stroke-width": 2 }),
+    s("path", { d: "M42,38 l10,-5 v32 l-10,-5z", fill: vizStill() ? "#9aa3bd" : VIZ.sun, stroke: "var(--ink)", "stroke-width": 2 }, vflip("fill", [VIZ.sun, "#9aa3bd"], 6, [0, 0.4])),
+    word("Lampe an", [1, 0]), word("Lampe aus", [0, 1]));
+}
+function vizShadows() {
+  const l1 = [26, 58], l2 = [26, 88], top = [140, 52], bot = [140, 94], X = 232, at = (l, e) => e[1] + (e[1] - l[1]) / (e[0] - l[0]) * (X - e[0]);
+  const y = [at(l2, top), at(l1, top), at(l2, bot), at(l1, bot)];   // Halbschatten, Kernschatten, Halbschatten
+  const band = (a, b, fill, o) => s("rect", { x: X, y: a, width: 12, height: b - a, fill, opacity: o });
+  const lamp = (p, name) => s("g", {}, s("circle", { cx: p[0], cy: p[1], r: 8, fill: VIZ.sun, stroke: "var(--ink)", "stroke-width": 1.5 }), vt(p[0], p[1] + 3.5, name, "vs hot"));
+  return vizFrame(150, "Kernschatten: Von keiner Lampe kommt Licht an. Halbschatten: Nur eine Lampe leuchtet dorthin.",
+    s("rect", { x: X, y: 6, width: 12, height: 138, fill: "var(--marker)", opacity: 0.55 }), band(y[0], y[1], VIZ.night, 0.45), band(y[1], y[2], VIZ.shade, 1), band(y[2], y[3], VIZ.night, 0.45),
+    s("rect", { x: X, y: 6, width: 12, height: 138, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 }),
+    vray([l1, top, [X, y[1]]], 6, 0.05, 0.35), vray([l1, bot, [X, y[3]]], 6, 0.05, 0.35),
+    vray([l2, top, [X, y[0]]], 6, 0.4, 0.7, { stroke: "var(--red)" }), vray([l2, bot, [X, y[2]]], 6, 0.4, 0.7, { stroke: "var(--red)" }),
+    s("rect", { x: 135, y: top[1], width: 10, height: bot[1] - top[1], rx: 2, fill: "var(--ink)" }), vt(140, 112, "Hindernis", "vs"),
+    lamp(l1, "L1"), lamp(l2, "L2"),
+    vt(250, (y[0] + y[1]) / 2 + 4, "Halbschatten", "vs", "start"), vlabel(284, (y[1] + y[2]) / 2 + 4, "Kernschatten", true), vt(250, (y[2] + y[3]) / 2 + 4, "Halbschatten", "vs", "start"));
+}
+function vizShadowSize() {
+  const lamp = [24, 66], X = 286, steps = 12, xs = [], up = [], down = [], hs = [];
+  for (let i = 0; i <= steps; i++) { const ox = 125 - 45 * Math.cos(i / steps * 2 * Math.PI), half = 11 * (X - lamp[0]) / (ox - lamp[0]); xs.push(ox - 4); up.push(66 - half); down.push(66 + half); hs.push(2 * half); }
+  const mid = vizStill() ? 0 : 6;
+  const ray = (ys) => s("line", { x1: lamp[0], y1: lamp[1], x2: X, y2: ys[mid], stroke: VIZ.ray, "stroke-width": 2 }, va("y2", ys, 7));
+  return vizFrame(142, "Je näher der Gegenstand an der Lichtquelle ist, desto größer ist sein Schatten.",
+    s("rect", { x: X, y: 6, width: 12, height: 124, fill: "var(--marker)", opacity: 0.55 }),
+    s("rect", { x: X, y: up[mid], width: 12, height: hs[mid], fill: VIZ.shade }, va("y", up, 7), va("height", hs, 7)),
+    s("rect", { x: X, y: 6, width: 12, height: 124, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 }),
+    ray(up), ray(down),
+    s("rect", { x: xs[mid], y: 55, width: 8, height: 22, rx: 2, fill: "var(--ink)" }, va("x", xs, 7)),
+    vsun(lamp[0], lamp[1], 10), vt(30, 96, "Lichtquelle", "vs", "start"), vt(125, 138, "Gegenstand", "vs"), vt(298, 140, "Schirm", "vs", "end"));
+}
+/* Mondscheibe, wie wir sie von der Erde sehen. k: 0 Neumond, 2 zunehmender Halbmond, 4 Vollmond, 6 abnehmender Halbmond. */
+function vizPhase(x, y, r, k) {
+  const c = Math.cos(k / 8 * 2 * Math.PI), waxing = k < 4, more = c < 0;
+  return s("g", {}, s("circle", { cx: x, cy: y, r, fill: VIZ.night }),
+    k === 0 ? null : s("path", { d: `M${x},${y - r} A${r},${r} 0 0 ${waxing ? 1 : 0} ${x},${y + r}z`, fill: VIZ.moon }),
+    k === 0 || k === 4 ? null : s("ellipse", { cx: x, cy: y, rx: Math.abs(c) * r, ry: r, fill: more ? VIZ.moon : VIZ.night }),
+    k === 4 ? s("circle", { cx: x, cy: y, r, fill: VIZ.moon }) : null,
+    s("circle", { cx: x, cy: y, r, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 }));
+}
+function vizMoonPhases() {
+  const cx = 118, cy = 76, R = 50, n = 32, path = [], names = ["Neumond", "nimmt zu", "zunehmender Halbmond", "nimmt zu", "Vollmond", "nimmt ab", "abnehmender Halbmond", "nimmt ab"];
+  for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; path.push([cx - R * Math.cos(a), cy + R * Math.sin(a)]); }
+  const show = (k) => { const v = []; for (let i = 0; i < 16; i++) v.push(Math.round(i / 2) % 8 === k ? 1 : 0); return vflip("opacity", v, 14); };
+  const frame = vizStill() ? 2 : null;
+  return vizFrame(152, "Eine Hälfte des Mondes ist immer beleuchtet. Je nachdem, wo er steht, sehen wir von der Erde mehr oder weniger davon.",
+    [44, 76, 108].map((y) => s("g", {}, vline(4, y, 26, y, { stroke: VIZ.ray, "stroke-width": 2 }), s("path", { d: `M30,${y} l-7,-4 v8z`, fill: VIZ.ray }))), vt(4, 26, "Sonnenlicht", "vs", "start"),
+    s("circle", { cx, cy, r: R, fill: "none", stroke: "var(--line)", "stroke-width": 1.5, "stroke-dasharray": "3 4" }),
+    vearth(cx, cy, 13), vt(cx, cy + 28, "Erde", "vs"),
+    s("g", { transform: vizStill() ? `translate(${path[8].join(",")})` : null }, vmoon(0, 0, 9), vmove(path, 14)),
+    vline(214, 8, 214, 144, { stroke: "var(--line)" }), vt(268, 18, "So sehen wir ihn"),
+    names.map((name, k) => s("g", { opacity: frame == null ? 0 : (k === frame ? 1 : 0) }, vizPhase(268, 68, 30, k), vt(268, 118, name.split(" ")[0], k % 2 ? "vs" : ""), name.includes(" ") ? vt(268, 132, name.split(" ")[1]) : null, show(k))));
+}
+/* Sonne, Erde und Mond in einer Reihe. kind: lunar (Mondfinsternis), solar (Sonnenfinsternis), new (Neumond). */
+function vizSkyRow(y, kind, title) {
+  const t = [0, 0.3, 0.7, 1], sunX = 30, midX = 170, farX = 268, hide = [0, 0, 1, 1, 0, 0], ht = [0, 0.22, 0.32, 0.68, 0.78, 1];
+  const drift = (still) => vizStill() ? null : vmove([[0, -30], [0, 0], [0, 0], [0, 30]].map((p) => still ? [0, 0] : p), 7, t);
+  const g = s("g", {}, vt(sunX - 16, y - 28, title, "", "start"), vsun(sunX, y, 13), vt(sunX, y + 28, "Sonne", "vs"));
+  if (kind === "lunar") g.append(
+    s("path", { d: `M${midX},${y - 13} L308,${y - 9} V${y + 9} L${midX},${y + 13}z`, fill: VIZ.shade, opacity: 0.5 }), vearth(midX, y, 13), vt(midX, y + 28, "Erde", "vs"),
+    s("g", {}, s("circle", { cx: farX, cy: y, r: 8, fill: VIZ.moon, stroke: "var(--ink)", "stroke-width": 1.5 }, va("fill", [VIZ.moon, VIZ.moon, "#8a4b3c", "#8a4b3c", VIZ.moon, VIZ.moon], 7, ht)), drift()),
+    vt(farX, y + 28, "Mond im Erdschatten", "vs"));
+  if (kind === "solar") g.append(
+    s("path", { d: `M${midX},${y - 7} L${farX - 12},${y - 2} V${y + 2} L${midX},${y + 7}z`, fill: VIZ.shade, opacity: vizStill() ? 0.6 : 0 }, va("opacity", hide.map((v) => v * 0.6), 7, ht)),
+    vearth(farX, y, 13), s("circle", { cx: farX - 12, cy: y, r: 3, fill: VIZ.shade, opacity: vizStill() ? 1 : 0 }, va("opacity", hide, 7, ht)), vt(farX, y + 28, "kleiner Schattenfleck", "vs"),
+    s("g", {}, s("circle", { cx: midX, cy: y, r: 7, fill: VIZ.moon, stroke: "var(--ink)", "stroke-width": 1.5 }), drift()), vt(midX, y + 28, "Mond", "vs"));
+  if (kind === "new") g.append(vray([[sunX + 16, y], [midX - 11, y]], 7, 0.1, 0.6),
+    vmoon(midX, y, 9), vt(midX, y + 28, "Mond", "vs"), vearth(farX, y, 13), vt(farX, y + 28, "Erde", "vs"),
+    vline(farX - 16, y, midX + 13, y, { stroke: "var(--muted)", "stroke-dasharray": "2 4" }), vt((midX + farX) / 2, y - 18, "Blick auf die Nachtseite", "vs"));
+  return g;
+}
+const vizLunar = () => vizFrame(84, "Sonne, Erde und Mond stehen auf einer Linie, die Erde in der Mitte. So steht der Mond nur bei Vollmond.", vizSkyRow(42, "lunar", "Mondfinsternis"));
+const vizSolar = () => vizFrame(84, "Der Mond steht zwischen Sonne und Erde. Sein Kernschatten trifft nur einen kleinen Fleck, etwa 100 km breit.", vizSkyRow(42, "solar", "Sonnenfinsternis"));
+const vizNewMoon = () => vizFrame(160, "Mondfinsternis: Der Schatten der Erde fällt auf den Mond. Neumond: Wir schauen nur auf seine dunkle Nachtseite.", vizSkyRow(42, "lunar", "Mondfinsternis"), vizSkyRow(118, "new", "Neumond"));
+const vizEclipses = () => vizFrame(160, "Der Erdschatten bedeckt den ganzen Mond, das sieht die ganze Nachtseite der Erde. Der Mondschatten trifft nur einen kleinen Fleck.", vizSkyRow(42, "lunar", "Mondfinsternis"), vizSkyRow(118, "solar", "Sonnenfinsternis"));
+/* Blick von der Erde: Der Mond wandert durch den Kernschatten. */
+function vizPartial() {
+  const row = (cy, lift, title, text) => {
+    const id = "vz" + (++vizId), xs = [[-90, 0], [-90, 0], [90, 0], [90, 0]], t = [0, 0.1, 0.9, 1], my = cy - lift;
+    const moon = (fill, stroke) => s("g", { transform: vizStill() ? "translate(0,0)" : null }, s("circle", { cx: 170, cy: my, r: 13, fill, stroke: stroke ? "var(--ink)" : "none", "stroke-width": 1.5 }), vmove(xs, 8, t));
+    return s("g", {}, s("clipPath", { id }, s("circle", { cx: 170, cy, r: 34 })),
+      s("circle", { cx: 170, cy, r: 34, fill: VIZ.shade, opacity: 0.35 }), moon(VIZ.moon, false), s("g", { "clip-path": `url(#${id})` }, moon("#8a4b3c", false)), moon("none", true),
+      vt(8, cy - 16, title, "", "start"), vt(8, cy, text, "vs", "start"));
+  };
+  return vizFrame(170, "Total: Der ganze Mond wandert durch den Kernschatten der Erde. Partiell: nur ein Teil von ihm.",
+    vt(212, 20, "Kernschatten der Erde", "vs", "start"), row(48, 0, "total", "ganz im Schatten"), row(126, 30, "partiell", "nur ein Teil"));
+}
+function vizSeasons() {
+  const cx = 160, cy = 86, rx = 112, ry = 40, n = 32, path = [];
+  for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; path.push([cx - rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+  const earth = (x, y, ghost) => s("g", { opacity: ghost ? 0.45 : 1 }, vline(x - 6, y + 15, x + 6, y - 15, { "stroke-width": 1.5 }), vearth(x, y, 9),
+    s("path", { d: `M${x - 8.6},${y - 2.6} A9,9 0 0 1 ${x + 6},${y - 6.7}z`, fill: "var(--red)", opacity: 0.55 }));
+  const mark = (x, y, tx, ty, day, name, anchor, hot) => s("g", {}, earth(x, y, true), vt(tx, ty, day, "vs", anchor), hot ? vlabel(tx + (anchor === "start" ? 24 : anchor === "end" ? -24 : 0), ty + 14, name, true) : vt(tx, ty + 13, name, "", anchor));
+  return vizFrame(168, "Die Erdachse zeigt immer in dieselbe Richtung. Im Juni ist die Nordhalbkugel (rot) zur Sonne geneigt, dort treffen die Strahlen steiler auf: Sommer.",
+    s("ellipse", { cx, cy, rx, ry, fill: "none", stroke: "var(--line)", "stroke-width": 1.5, "stroke-dasharray": "3 4" }), vsun(cx, cy, 13),
+    mark(cx - rx, cy, 6, 128, "21. Juni", "Sommer", "start", true), mark(cx, cy + ry, cx, 152, "23. September", "Herbst", "middle"),
+    mark(cx + rx, cy, 314, 128, "21. Dezember", "Winter", "end"), mark(cx, cy - ry, cx, 10, "21. März", "Frühling", "middle"),
+    s("g", { transform: vizStill() ? `translate(${cx - rx},${cy})` : null }, earth(0, 0, false), vmove(path, 12)));
+}
+function vizPaper() {
+  const ground = 112, drag = (x, n) => Array.from({ length: n }, (_, i) => s("g", {}, vline(x - (n - 1) * 9 + i * 18, 22, x - (n - 1) * 9 + i * 18, 10, { stroke: "var(--red)", "stroke-width": 2 }),
+    s("path", { d: `M${x - (n - 1) * 9 + i * 18},6 l-4,6 h8z`, fill: "var(--red)" })));
+  return vizFrame(140, "Beide Blätter sind gleich schwer. Das glatte Blatt hat mehr Luftwiderstand und wird stärker gebremst.",
+    vline(20, ground + 8, 300, ground + 8, { "stroke-width": 2 }),
+    s("g", { transform: vizStill() ? `translate(0,${ground - 70})` : null }, s("rect", { x: 56, y: 28, width: 60, height: 6, rx: 1, fill: "var(--card)", stroke: "var(--ink)", "stroke-width": 1.5 }), drag(86, 4),
+      vmove([[0, 0], [0, 0], [10, 18], [-8, 36], [8, 54], [0, ground - 34 - 28 + 0], [0, ground - 34 - 28]], 6, [0, 0.08, 0.26, 0.44, 0.62, 0.8, 1])),
+    s("g", { transform: vizStill() ? `translate(0,${ground - 34})` : null }, s("path", { d: "M222,24 l10,-6 l9,5 l5,10 l-6,9 l-11,2 l-9,-7z", fill: "var(--card)", stroke: "var(--ink)", "stroke-width": 1.5 }), s("path", { d: "M226,28 l8,4 l-2,8 M234,32 l8,-4", fill: "none", stroke: "var(--ink)", "stroke-width": 1 }), drag(234, 1),
+      s("animateTransform", vizStill() ? {} : { attributeName: "transform", type: "translate", values: `0,0;0,0;0,${ground - 34};0,${ground - 34}`, keyTimes: "0;0.08;0.3;1", calcMode: "spline", keySplines: "0 0 1 1;0.5 0 1 1;0 0 1 1", dur: "6s", repeatCount: "indefinite" })),
+    vt(86, 134, "glatt: langsam"), vlabel(234, 134, "zerknüllt: schneller", true));
+}
+const VIZ_SCENES = { eye: vizEye, nautilus: vizNautilus, accommodation: vizAccom, see: vizSee, lighting: vizLighting, lightyear: vizLightyear, lightdelay: vizLightDelay,
+  shadows: vizShadows, shadowsize: vizShadowSize, moonphases: vizMoonPhases, lunar: vizLunar, solar: vizSolar, newmoon: vizNewMoon, eclipses: vizEclipses, partial: vizPartial,
+  seasons: vizSeasons, paper: vizPaper };
+/* Das Bild zur Lösung einer Frage, oder null, wenn es keines gibt. */
+function solutionViz(q) {
+  try {
+    if (q.viz && VIZ_SCENES[q.viz]) return VIZ_SCENES[q.viz]();
+    const p = vizSpec(q);
+    return !p ? null : p.kind === "trip" ? vizTrip(p) : p.kind === "echo" ? vizEcho(p) : p.kind === "convert" ? vizConvert(p) : vizMean(p);
+  } catch (e) { return null; }
+}
+
 function review(q, a) {
   const box = h("div", { class: "stack" });
   const fig = figure(q, true);
@@ -1133,6 +1464,8 @@ function review(q, a) {
         r.ok ? null : h("div", { class: "right", text: r.right }))))));
   }
   if (q.explanation) box.append(h("p", { class: "muted", text: q.explanation }));
+  const viz = solutionViz(q);
+  if (viz) box.append(viz);
   return box;
 }
 function rating(a, onRate) {
